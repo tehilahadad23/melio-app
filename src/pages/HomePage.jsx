@@ -4,172 +4,189 @@ function HomePage() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-white to-teal-50" dir="rtl">
-      
-      {/* סרגל נגישות עליון */}
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50" dir="rtl">
+
+      {/* סרגל נגישות */}
       <div className="flex justify-end gap-2 p-4 max-w-7xl mx-auto">
-        <button className="w-10 h-10 rounded-full bg-white shadow-sm hover:shadow-md transition-shadow text-slate-600 hover:text-teal-600 text-sm font-medium">
+        <button className="w-9 h-9 rounded-full bg-white shadow-sm hover:shadow-md transition-shadow text-slate-500 text-sm font-medium border border-slate-100">
           א+
         </button>
-        <button className="w-10 h-10 rounded-full bg-white shadow-sm hover:shadow-md transition-shadow text-slate-600 hover:text-teal-600 text-sm font-medium">
+        <button className="w-9 h-9 rounded-full bg-white shadow-sm hover:shadow-md transition-shadow text-slate-500 text-sm font-medium border border-slate-100">
           א-
         </button>
-        <button className="w-10 h-10 rounded-full bg-white shadow-sm hover:shadow-md transition-shadow text-slate-600 hover:text-teal-600">
+        <button className="w-9 h-9 rounded-full bg-white shadow-sm hover:shadow-md transition-shadow text-slate-500 border border-slate-100 text-sm">
           🌙
         </button>
       </div>
 
       {/* אזור הירו */}
-      <div className="max-w-7xl mx-auto px-6 pt-8 pb-16">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          
+      <div className="max-w-7xl mx-auto px-6 pt-8 pb-20">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+
           {/* צד טקסט */}
           <div className="text-center lg:text-right">
-            
-            <div className="inline-flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-              <span className="w-2 h-2 bg-teal-500 rounded-full animate-pulse"></span>
+
+            <div className="inline-flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-1.5 rounded-full text-xs font-medium mb-6 border border-teal-100">
+              <span className="w-1.5 h-1.5 bg-teal-500 rounded-full"></span>
               התיק הרפואי הדיגיטלי שלך
             </div>
 
-            <h1 className="text-5xl lg:text-7xl font-bold text-slate-800 mb-4 tracking-tight">
+            <h1 className="text-5xl lg:text-7xl font-bold text-slate-900 mb-4 tracking-tight">
               Melio
             </h1>
-            
+
             <h2 className="text-2xl lg:text-3xl font-semibold text-teal-700 mb-6 leading-tight">
               ניהול חכם של המידע<br/>
               הרפואי שלך
             </h2>
 
-            <p className="text-lg text-slate-600 leading-relaxed mb-8 max-w-xl mx-auto lg:mr-0">
+            <p className="text-base text-slate-500 leading-relaxed mb-10 max-w-xl mx-auto lg:mr-0">
               Melio מאפשרת לך לרכז, לארגן ולנהל את כל המסמכים הרפואיים שלך במקום אחד מאובטח.
               ממשק פשוט וידידותי, המתאים לכל גיל - גישה מהירה וזמינות בכל עת ובכל מקום.
             </p>
 
-            <button 
+            <button
               onClick={() => navigate('/login')}
-              className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white text-lg font-semibold px-10 py-4 rounded-2xl shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300"
+              className="bg-teal-600 text-white text-base font-semibold px-10 py-3.5 rounded-xl shadow-md hover:bg-teal-700 hover:shadow-lg transition-all duration-200"
             >
               כניסה לאזור אישי ←
             </button>
 
-            <p className="text-sm text-slate-400 mt-6 tracking-wide">
+            <p className="text-xs text-slate-400 mt-5 tracking-wide">
               פלטפורמה מאובטחת לניהול מידע רפואי אישי
             </p>
           </div>
 
-          {/* צד ויזואלי */}
-          <div className="relative h-[500px] flex items-center justify-center">
-            
+          {/* צד ויזואלי - מסך מדומה מקצועי */}
+          <div className="relative flex items-center justify-center">
+
+            {/* רקע עדין */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-96 h-96 rounded-full bg-gradient-to-br from-teal-200/30 to-cyan-200/30 blur-3xl"></div>
+              <div className="w-80 h-80 rounded-full bg-teal-50 opacity-60"></div>
             </div>
-            <div className="absolute top-20 right-10 w-32 h-32 rounded-full bg-sky-200/40 blur-2xl"></div>
-            <div className="absolute bottom-20 left-10 w-40 h-40 rounded-full bg-teal-200/40 blur-2xl"></div>
 
-            <div className="relative bg-white rounded-3xl shadow-2xl p-6 w-72 z-10 border border-slate-100">
-              
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            {/* המסך המרכזי */}
+            <div className="relative bg-white rounded-2xl shadow-xl w-72 border border-slate-100 z-10">
+
+              {/* כותרת המסך */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                 <div className="flex gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-300"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-300"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-green-300"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
                 </div>
-                <div className="text-xs text-slate-400">Melio</div>
+                <span className="text-xs text-slate-400 font-medium">Melio</span>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-teal-50 hover:bg-teal-100 transition-colors">
-                  <div className="w-10 h-10 rounded-lg bg-teal-500 flex items-center justify-center text-white text-lg">
-                    📋
+              {/* תוכן המסך */}
+              <div className="p-4 space-y-2.5">
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center">
+                    <div className="w-3 h-3 border-2 border-white rounded-sm"></div>
                   </div>
-                  <div className="flex-1 text-right">
-                    <div className="text-sm font-semibold text-slate-700">בדיקות דם</div>
-                    <div className="text-xs text-slate-500">לפני 3 ימים</div>
+                  <div className="flex-1 text-right mr-3">
+                    <p className="text-xs font-semibold text-slate-700">בדיקות דם</p>
+                    <p className="text-xs text-slate-400">לפני 3 ימים</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-sky-50 hover:bg-sky-100 transition-colors">
-                  <div className="w-10 h-10 rounded-lg bg-sky-500 flex items-center justify-center text-white text-lg">
-                    💊
+                <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center">
+                    <div className="w-3 h-3 border-2 border-white rounded-sm"></div>
                   </div>
-                  <div className="flex-1 text-right">
-                    <div className="text-sm font-semibold text-slate-700">מרשם</div>
-                    <div className="text-xs text-slate-500">לפני שבוע</div>
+                  <div className="flex-1 text-right mr-3">
+                    <p className="text-xs font-semibold text-slate-700">מרשם</p>
+                    <p className="text-xs text-slate-400">לפני שבוע</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 transition-colors">
-                  <div className="w-10 h-10 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-lg">
-                    🏥
+                <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="w-8 h-8 rounded-lg bg-cyan-600 flex items-center justify-center">
+                    <div className="w-3 h-3 border-2 border-white rounded-sm"></div>
                   </div>
-                  <div className="flex-1 text-right">
-                    <div className="text-sm font-semibold text-slate-700">סיכום ביקור</div>
-                    <div className="text-xs text-slate-500">לפני שבועיים</div>
+                  <div className="flex-1 text-right mr-3">
+                    <p className="text-xs font-semibold text-slate-700">סיכום ביקור</p>
+                    <p className="text-xs text-slate-400">לפני שבועיים</p>
                   </div>
                 </div>
+
+              </div>
+
+              {/* פס תחתון */}
+              <div className="px-4 py-3 border-t border-slate-100">
+                <div className="w-full h-1.5 bg-slate-100 rounded-full">
+                  <div className="w-2/3 h-1.5 bg-teal-500 rounded-full"></div>
+                </div>
+                <p className="text-xs text-slate-400 mt-1.5 text-center">3 מתוך 12 מסמכים</p>
               </div>
             </div>
 
-            <div className="absolute top-8 right-8 w-16 h-16 bg-white rounded-2xl shadow-lg flex items-center justify-center text-3xl animate-bounce" style={{animationDuration: '3s'}}>
-              📁
+            {/* אלמנטים דקורטיביים - קטנים ועדינים */}
+            <div className="absolute top-6 right-4 w-10 h-10 bg-white rounded-xl shadow-md border border-slate-100 flex items-center justify-center">
+              <div className="w-4 h-4 border-2 border-teal-500 rounded-sm"></div>
             </div>
-            <div className="absolute top-32 left-8 w-14 h-14 bg-white rounded-2xl shadow-lg flex items-center justify-center text-2xl animate-bounce" style={{animationDuration: '4s', animationDelay: '0.5s'}}>
-              🔒
+            <div className="absolute bottom-10 left-4 w-10 h-10 bg-white rounded-xl shadow-md border border-slate-100 flex items-center justify-center">
+              <div className="w-4 h-4 border-2 border-teal-400 rounded-full"></div>
             </div>
-            <div className="absolute bottom-32 right-4 w-14 h-14 bg-white rounded-2xl shadow-lg flex items-center justify-center text-2xl animate-bounce" style={{animationDuration: '3.5s', animationDelay: '1s'}}>
-              ✨
-            </div>
-            <div className="absolute bottom-8 left-12 w-16 h-16 bg-white rounded-2xl shadow-lg flex items-center justify-center text-3xl animate-bounce" style={{animationDuration: '4.5s', animationDelay: '0.3s'}}>
-              ❤️
-            </div>
+            <div className="absolute top-24 left-8 w-8 h-8 bg-teal-50 rounded-lg border border-teal-100"></div>
+
           </div>
         </div>
       </div>
 
       {/* כרטיסי פיצ'רים */}
-      <div className="max-w-6xl mx-auto px-6 py-16">
-        <h2 className="text-3xl font-bold text-center text-slate-800 mb-12">
-          המערכת שלנו
-        </h2>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-            <div className="w-14 h-14 rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
-              <span className="text-3xl">📁</span>
+      <div className="max-w-6xl mx-auto px-6 pb-20">
+
+        <div className="text-center mb-10">
+          <h2 className="text-2xl font-bold text-slate-800">המערכת שלנו</h2>
+          <div className="w-12 h-0.5 bg-teal-500 mx-auto mt-3"></div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <div className="bg-white rounded-2xl p-6 border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center mb-4 border border-teal-100">
+              <div className="w-4 h-4 border-2 border-teal-600 rounded-sm"></div>
             </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">ארגון אוטומטי</h3>
-            <p className="text-slate-600 leading-relaxed">
+            <h3 className="text-base font-bold text-slate-800 mb-2">ארגון אוטומטי</h3>
+            <p className="text-slate-500 text-sm leading-relaxed">
               המערכת מסווגת אוטומטית את המסמכים לפי קטגוריות ותאריכים
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center mb-4">
-              <span className="text-3xl">🔒</span>
+          <div className="bg-white rounded-2xl p-6 border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center mb-4 border border-teal-100">
+              <div className="w-4 h-4 border-2 border-teal-600 rounded-full"></div>
             </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">אבטחת מידע מתקדמת</h3>
-            <p className="text-slate-600 leading-relaxed">
+            <h3 className="text-base font-bold text-slate-800 mb-2">אבטחת מידע מתקדמת</h3>
+            <p className="text-slate-500 text-sm leading-relaxed">
               אחסון מוצפן בענן עם גיבויים אוטומטיים והרשאות גישה אישיות
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-            <div className="w-14 h-14 rounded-2xl bg-sky-50 flex items-center justify-center mb-4">
-              <span className="text-3xl">✨</span>
+          <div className="bg-white rounded-2xl p-6 border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center mb-4 border border-teal-100">
+              <div className="w-5 h-3 border-2 border-teal-600 rounded-sm relative">
+                <div className="absolute -top-1 right-1 w-1.5 h-1.5 bg-teal-600 rounded-full"></div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">זיהוי חכם</h3>
-            <p className="text-slate-600 leading-relaxed">
+            <h3 className="text-base font-bold text-slate-800 mb-2">זיהוי חכם</h3>
+            <p className="text-slate-500 text-sm leading-relaxed">
               ניתוח אוטומטי של מסמכים והפקת תובנות בשפה מובנת
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center mb-4">
-              <span className="text-3xl">👆</span>
+          <div className="bg-white rounded-2xl p-6 border border-slate-100 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center mb-4 border border-teal-100">
+              <div className="flex gap-0.5">
+                <div className="w-1 h-4 bg-teal-600 rounded-full"></div>
+                <div className="w-1 h-3 bg-teal-400 rounded-full mt-auto"></div>
+                <div className="w-1 h-4 bg-teal-600 rounded-full"></div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">פשוט לשימוש</h3>
-            <p className="text-slate-600 leading-relaxed">
+            <h3 className="text-base font-bold text-slate-800 mb-2">פשוט לשימוש</h3>
+            <p className="text-slate-500 text-sm leading-relaxed">
               ממשק נקי וידידותי, מותאם לכל גיל - שימוש קל ואינטואיטיבי
             </p>
           </div>
