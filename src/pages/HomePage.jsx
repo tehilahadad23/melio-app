@@ -19,37 +19,32 @@ function HomePage() {
         </button>
       </div>
 
-      {/* אזור הירו - לוגו, כותרת ואיור */}
+      {/* אזור הירו */}
       <div className="max-w-7xl mx-auto px-6 pt-8 pb-16">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           
           {/* צד טקסט */}
           <div className="text-center lg:text-right">
             
-            {/* תג קטן למעלה */}
             <div className="inline-flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
               <span className="w-2 h-2 bg-teal-500 rounded-full animate-pulse"></span>
               התיק הרפואי הדיגיטלי שלך
             </div>
 
-            {/* כותרת ראשית */}
             <h1 className="text-5xl lg:text-7xl font-bold text-slate-800 mb-4 tracking-tight">
               Melio
             </h1>
             
-            {/* תת-כותרת */}
             <h2 className="text-2xl lg:text-3xl font-semibold text-teal-700 mb-6 leading-tight">
-              כל הבריאות שלך,<br/>
-              במקום אחד פשוט וברור
+              ניהול חכם של המידע<br/>
+              הרפואי שלך
             </h2>
 
-            {/* תיאור */}
             <p className="text-lg text-slate-600 leading-relaxed mb-8 max-w-xl mx-auto lg:mr-0">
-              כל הבדיקות, התרופות והמרשמים – מסודרים, מאובטחים ותמיד איתך.
-              פשוט להעלות, קל למצוא, נעים להשתמש.
+              Melio מאפשרת לך לרכז, לארגן ולנהל את כל המסמכים הרפואיים שלך במקום אחד מאובטח.
+              ממשק פשוט וידידותי, המתאים לכל גיל - גישה מהירה וזמינות בכל עת ובכל מקום.
             </p>
 
-            {/* כפתור ראשי */}
             <button 
               onClick={() => navigate('/login')}
               className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white text-lg font-semibold px-10 py-4 rounded-2xl shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300"
@@ -57,26 +52,22 @@ function HomePage() {
               כניסה לאזור אישי ←
             </button>
 
-            {/* טקסט מרגיע מתחת */}
-            <p className="text-sm text-slate-500 mt-6">
-              ✓ ההרשמה חינמית ✓ מאובטח ✓ קל לשימוש בכל גיל
+            <p className="text-sm text-slate-400 mt-6 tracking-wide">
+              פלטפורמה מאובטחת לניהול מידע רפואי אישי
             </p>
           </div>
 
-          {/* צד ויזואלי - דמיית אפליקציה עם אייקונים צפים */}
+          {/* צד ויזואלי */}
           <div className="relative h-[500px] flex items-center justify-center">
             
-            {/* חוגים זוהרים ברקע */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-96 h-96 rounded-full bg-gradient-to-br from-teal-200/30 to-cyan-200/30 blur-3xl"></div>
             </div>
             <div className="absolute top-20 right-10 w-32 h-32 rounded-full bg-sky-200/40 blur-2xl"></div>
             <div className="absolute bottom-20 left-10 w-40 h-40 rounded-full bg-teal-200/40 blur-2xl"></div>
 
-            {/* המסך המרכזי - דמיית אפליקציה */}
             <div className="relative bg-white rounded-3xl shadow-2xl p-6 w-72 z-10 border border-slate-100">
               
-              {/* כותרת המסך */}
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                 <div className="flex gap-1.5">
                   <div className="w-2.5 h-2.5 rounded-full bg-red-300"></div>
@@ -86,7 +77,6 @@ function HomePage() {
                 <div className="text-xs text-slate-400">Melio</div>
               </div>
 
-              {/* תוכן המסך - מסמכים */}
               <div className="space-y-3">
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-teal-50 hover:bg-teal-100 transition-colors">
                   <div className="w-10 h-10 rounded-lg bg-teal-500 flex items-center justify-center text-white text-lg">
@@ -120,7 +110,6 @@ function HomePage() {
               </div>
             </div>
 
-            {/* אייקונים צפים מסביב */}
             <div className="absolute top-8 right-8 w-16 h-16 bg-white rounded-2xl shadow-lg flex items-center justify-center text-3xl animate-bounce" style={{animationDuration: '3s'}}>
               📁
             </div>
@@ -133,69 +122,57 @@ function HomePage() {
             <div className="absolute bottom-8 left-12 w-16 h-16 bg-white rounded-2xl shadow-lg flex items-center justify-center text-3xl animate-bounce" style={{animationDuration: '4.5s', animationDelay: '0.3s'}}>
               ❤️
             </div>
-
           </div>
         </div>
       </div>
 
-      {/* 3 כרטיסי פיצ'רים */}
+      {/* כרטיסי פיצ'רים */}
       <div className="max-w-6xl mx-auto px-6 py-16">
         <h2 className="text-3xl font-bold text-center text-slate-800 mb-12">
-          למה לבחור ב-Melio?
+          המערכת שלנו
         </h2>
         
-        <div className="grid md:grid-cols-4 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           
-          {/* כרטיס 1 */}
-         <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-    <div className="w-14 h-14 rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
-      <span className="text-3xl">📁</span>
-    </div>
-    <h3 className="text-xl font-bold text-slate-800 mb-2">
-      ארגון אוטומטי
-    </h3>
-    <p className="text-slate-600 leading-relaxed">
-      המערכת מסווגת אוטומטית את המסמכים לפי קטגוריות ותאריכים
-    </p>
-  </div>
-
-          {/* כרטיס 2 */}
           <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-    <div className="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center mb-4">
-      <span className="text-3xl">🔒</span>
-    </div>
-    <h3 className="text-xl font-bold text-slate-800 mb-2">
-      אבטחת מידע מתקדמת
-    </h3>
-    <p className="text-slate-600 leading-relaxed">
-      אחסון מוצפן בענן עם גיבויים אוטומטיים והרשאות גישה אישיות
-    </p>
-  </div>
+            <div className="w-14 h-14 rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
+              <span className="text-3xl">📁</span>
+            </div>
+            <h3 className="text-xl font-bold text-slate-800 mb-2">ארגון אוטומטי</h3>
+            <p className="text-slate-600 leading-relaxed">
+              המערכת מסווגת אוטומטית את המסמכים לפי קטגוריות ותאריכים
+            </p>
+          </div>
 
-          {/* כרטיס 3 */}
           <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-    <div className="w-14 h-14 rounded-2xl bg-sky-50 flex items-center justify-center mb-4">
-      <span className="text-3xl">✨</span>
-    </div>
-    <h3 className="text-xl font-bold text-slate-800 mb-2">
-      זיהוי חכם
-    </h3>
-    <p className="text-slate-600 leading-relaxed">
-      ניתוח אוטומטי של מסמכים והפקת תובנות בשפה מובנת
-    </p>
-  </div>
-    {/* כרטיס 4 - נוחות שימוש (חדש!) */}
-  <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
-    <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center mb-4">
-      <span className="text-3xl">👆</span>
-    </div>
-    <h3 className="text-xl font-bold text-slate-800 mb-2">
-      פשוט לשימוש
-    </h3>
-    <p className="text-slate-600 leading-relaxed">
-      ממשק נקי וידידותי, מותאם לכל גיל - שימוש קל ואינטואיטיבי
-    </p>
-  </div>
+            <div className="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center mb-4">
+              <span className="text-3xl">🔒</span>
+            </div>
+            <h3 className="text-xl font-bold text-slate-800 mb-2">אבטחת מידע מתקדמת</h3>
+            <p className="text-slate-600 leading-relaxed">
+              אחסון מוצפן בענן עם גיבויים אוטומטיים והרשאות גישה אישיות
+            </p>
+          </div>
+
+          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
+            <div className="w-14 h-14 rounded-2xl bg-sky-50 flex items-center justify-center mb-4">
+              <span className="text-3xl">✨</span>
+            </div>
+            <h3 className="text-xl font-bold text-slate-800 mb-2">זיהוי חכם</h3>
+            <p className="text-slate-600 leading-relaxed">
+              ניתוח אוטומטי של מסמכים והפקת תובנות בשפה מובנת
+            </p>
+          </div>
+
+          <div className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 hover:-translate-y-1">
+            <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center mb-4">
+              <span className="text-3xl">👆</span>
+            </div>
+            <h3 className="text-xl font-bold text-slate-800 mb-2">פשוט לשימוש</h3>
+            <p className="text-slate-600 leading-relaxed">
+              ממשק נקי וידידותי, מותאם לכל גיל - שימוש קל ואינטואיטיבי
+            </p>
+          </div>
 
         </div>
       </div>
