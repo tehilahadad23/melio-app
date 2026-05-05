@@ -1,31 +1,74 @@
 import { useState } from "react";
-
-const mockDocuments = [
-  { id: 1, name: "תוצאות בדיקת דם", date: "2024-03-10", category: "רפואי", url: "#" },
-  { id: 2, name: "טיפול שיניים", date: "2024-05-20", category: "שיניים", url: "#" }
-];
+import "../dashboard.css";
 
 export default function Dashboard() {
-  const [docs] = useState(mockDocuments);
+  const [docs, setDocs] = useState([
+    { id: 1, name: "תוצאות בדיקת דם", category: "בדיקות", file: null },
+    { id: 2, name: "טיפול שיניים", category: "שיניים", file: null }
+  ]);
+
+  const [category, setCategory] = useState("");
+
+  const uploadFile = (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const newDoc = {
+      id: Date.now(),
+      name: file.name,
+      category: category || "כללי",
+      file: URL.createObjectURL(file)
+    };
+
+    setDocs([...docs, newDoc]);
+    setCategory("");
+  };
+
+  const deleteDoc = (id) => {
+    setDocs(docs.filter((doc) => doc.id !== id));
+  };
 
   return (
-    <div style={{ padding: "30px", direction: "rtl" }}>
-      <h1 style={{ textAlign: "center" }}>המסמכים שלי</h1>
-      <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
+    <div className="dashboard">
+      <h1 className="logo">Melio</h1>
+      <p className="subtitle">התיק הרפואי שלך, תמיד בהישג יד</p>
+
+      <div className="upload-box">
+        <input
+          type="text"
+          placeholder="שם קטגוריה למשל: בדיקות דם"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        />
+
+        <label className="upload-btn">
+          העלאת מסמך
+          <input type="file" onChange={uploadFile} hidden />
+        </label>
+      </div>
+
+      <div className="cards">
         {docs.map((doc) => (
-          <div key={doc.id} style={{
-            borderRadius: "12px",
-            padding: "20px",
-            background: "#1e1e2e",
-            borderTop: "4px solid #4A90D9",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-            minWidth: "200px"
-          }}>
-            <h3>{doc.name}</h3>
-            <p style={{ color: "#aaa" }}>תאריך: {doc.date}</p>
-            <p style={{ color: "#aaa" }}>קטגוריה: {doc.category}</p>
-            <a href={doc.url} style={{ color: "#4A90D9", marginLeft: "10px" }}>צפייה</a>
-            <a href={doc.url} style={{ color: "#50C878" }}>הורדה</a>
+          <div key={doc.id} className="circle-card">
+            <h3>{doc.category}</h3>
+            <p>{doc.name}</p>
+
+            <div className="actions">
+              {doc.file && (
+                <>
+                  <a href={doc.file} target="_blank" rel="noreferrer">
+                    צפייה
+                  </a>
+
+                  <a href={doc.file} download={doc.name}>
+                    הורדה
+                  </a>
+                </>
+              )}
+
+              <button onClick={() => deleteDoc(doc.id)}>מחיקה</button>
+            </div>
           </div>
         ))}
       </div>

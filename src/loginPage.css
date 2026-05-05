@@ -1,0 +1,67 @@
+body {
+  margin: 0;
+}
+
+/* רקע כללי */
+.login-wrapper {
+  height: 100vh;
+  background: linear-gradient(135deg, #F5F1EC, #E8DED2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  direction: rtl;
+}
+
+/* קופסה */
+.login-box {
+  width: 320px;
+  background: white;
+  padding: 30px;
+  border-radius: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* כותרת */
+.login-box h1 {
+  text-align: center;
+  color: #3A3A3A;
+  margin-bottom: 10px;
+}
+
+/* שדות */
+.login-box input {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+/* כפתור */
+.login-box button {
+  padding: 10px;
+  border: none;
+  border-radius: 20px;
+  background-color: #CBBBAA;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.login-box button:hover {
+  background-color: #A89582;
+}
+
+/* הרשמה */
+.register {
+  text-align: center;
+  font-size: 12px;
+}
+
+.register span {
+  color: #A89582;
+  cursor: pointer;
+}

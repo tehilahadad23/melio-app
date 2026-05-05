@@ -1,53 +1,48 @@
-import { useNavigate } from 'react-router-dom'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "../dashboard.css";
 
-function HomePage() {
-  const navigate = useNavigate()
+export default function HomePage() {
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+
+  const loginToPersonalArea = () => {
+    if (email === "" || code === "") {
+      alert("יש למלא אימייל וקוד כניסה");
+      return;
+    }
+
+    navigate("/personal");
+  };
 
   return (
-    <div>
-      {/* נגישות */}
-      <div>
-        <button>א+</button>
-        <button>א-</button>
-        <button>🌙</button>
+    <div className="home-layout">
+      <h1 className="logo">Melio</h1>
+      <p className="home-subtitle">התיק הרפואי האישי שלך</p>
+
+      <div className="login-card">
+        <h2>כניסה לאזור אישי</h2>
+
+        <input
+          type="email"
+          placeholder="הכניסי אימייל"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="קוד כניסה"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+        />
+
+        <button onClick={loginToPersonalArea}>
+          כניסה
+        </button>
       </div>
-
-      {/* לוגו וכותרת */}
-      <h1>Melio</h1>
-      <h2>התיק הרפואי שלך, תמיד בהישג יד</h2>
-
-      {/* הסבר */}
-      <p>
-        מרכזי את כל המסמכים הרפואיים שלך במקום אחד.
-        בדיקות, תרופות, הפניות וסיכומי רופא –
-        מסודרים, נגישים וזמינים בכל עת.
-      </p>
-
-      {/* 3 נקודות מפתח */}
-      <div>
-        <div>
-          <span>📁</span>
-          <h3>ארגון חכם</h3>
-          <p>כל מסמך במקומו הנכון, מסודר לפי סוג ותאריך</p>
-        </div>
-        <div>
-          <span>🔒</span>
-          <h3>מאובטח ופרטי</h3>
-          <p>המידע שלך שמור בענן בצורה מאובטחת</p>
-        </div>
-        <div>
-          <span>🤖</span>
-          <h3>עם עזרת AI</h3>
-          <p>זיהוי אוטומטי של מסמכים וקבלת הסברים פשוטים</p>
-        </div>
-      </div>
-
-      {/* כפתורי כניסה */}
-      <button onClick={() => navigate('/login')}>כניסה לאזור אישי</button>
-     
-     
     </div>
-  )
+  );
 }
-
-export default HomePage
