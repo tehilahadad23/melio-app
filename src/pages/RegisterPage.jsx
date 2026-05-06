@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { registerWithEmail } from '../services/authService'
 import { saveUserProfile } from '../services/userService'
 import { useNavigate } from 'react-router-dom'
+import "../loginPage.css";
 
 function RegisterPage() {
   const navigate = useNavigate()

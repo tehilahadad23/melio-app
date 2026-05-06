@@ -1,87 +1,93 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "./personalArea.css";
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import '../dashboard.css'
 
-export default function PersonalArea() {
-  const navigate = useNavigate();
+const Field = ({ label, field, type, profile, editing, onChange }) => (
+  <div style={{marginBottom:'15px', textAlign:'right'}}>
+    <p style={{color:'#A89582', fontSize:'13px', margin:'0 0 5px'}}>{label}</p>
+    {editing ? (
+      <input
+        type={type || 'text'}
+        value={profile[field]}
+        onChange={(e) => onChange(field, e.target.value)}
+        style={{padding:'10px', borderRadius:'15px', border:'1px solid #CBBBAA', width:'100%', fontSize:'14px'}}
+      />
+    ) : (
+      <p style={{color:'#3A3A3A', margin:0, fontSize:'15px'}}>{profile[field] || '—'}</p>
+    )}
+  </div>
+)
 
-  const [uploadedFiles, setUploadedFiles] = useState([]);
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
-
-    if (file) {
-      const newFile = {
-        id: Date.now(),
-        name: file.name,
-        url: URL.createObjectURL(file),
-      };
-
-      setUploadedFiles([...uploadedFiles, newFile]);
+function PersonalArea() {
+  const navigate = useNavigate()
+  const [profile, setProfile] = useState(() => {
+    const saved = localStorage.getItem('personalProfile')
+    return saved ? JSON.parse(saved) : {
+      firstName: '', lastName: '', birthDate: '', bloodType: '',
+      allergies: '', familyDoctor: '', insurance: '', phone: '',
+      emergencyContact: '', chronicConditions: '', medications: '', surgeries: ''
     }
-  };
+  })
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const handleChange = (field, value) => {
+    setProfile(prev => ({ ...prev, [field]: value }))
+  }
+
+  const handleSave = () => {
+    localStorage.setItem('personalProfile', JSON.stringify(profile))
+    setEditing(false)
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
+  }
 
   return (
-    <div className="area-page">
-      <input
-        type="file"
-        id="fileUpload"
-        accept="image/*,.pdf,.doc,.docx"
-        style={{ display: "none" }}
-        onChange={handleFileUpload}
-      />
-
+    <div className="dashboard" style={{justifyContent:'flex-start', paddingTop:'40px'}}>
       <h1 className="logo">Melio</h1>
-      <h2 className="area-title">האזור האישי שלך</h2>
+      <h2 style={{textAlign:'center', color:'#A89582', marginTop:'25px', marginBottom:'30px', fontSize:'20px'}}>
+        הפרופיל האישי שלי
+      </h2>
 
-      <div className="main-categories">
-        <div className="large-category" onClick={() => navigate("/dashboard")}>
-          בדיקות דם
-        </div>
+      <div className="hero-card" style={{width:'90%', maxWidth:'600px', textAlign:'right', direction:'rtl'}}>
 
-        <div className="large-category" onClick={() => navigate("/dashboard")}>
-          שיניים
-        </div>
+        <h3 style={{color:'#A89582', borderBottom:'1px solid #CBBBAA', paddingBottom:'10px'}}>👤 פרטים אישיים</h3>
+        <Field label="שם פרטי" field="firstName" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="שם משפחה" field="lastName" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="תאריך לידה" field="birthDate" type="date" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="טלפון" field="phone" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="איש קשר לחירום" field="emergencyContact" profile={profile} editing={editing} onChange={handleChange} />
 
-        <div className="large-category" onClick={() => navigate("/dashboard")}>
-          כללי
+        <h3 style={{color:'#A89582', borderBottom:'1px solid #CBBBAA', paddingBottom:'10px', marginTop:'25px'}}>🏥 מידע רפואי</h3>
+        <Field label="קבוצת דם" field="bloodType" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="אלרגיות" field="allergies" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="מחלות כרוניות" field="chronicConditions" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="תרופות קבועות" field="medications" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="ניתוחים" field="surgeries" profile={profile} editing={editing} onChange={handleChange} />
+
+        <h3 style={{color:'#A89582', borderBottom:'1px solid #CBBBAA', paddingBottom:'10px', marginTop:'25px'}}>💊 ביטוח ורופאים</h3>
+        <Field label="רופא משפחה" field="familyDoctor" profile={profile} editing={editing} onChange={handleChange} />
+        <Field label="קופת חולים / ביטוח" field="insurance" profile={profile} editing={editing} onChange={handleChange} />
+
+        <div style={{display:'flex', gap:'10px', justifyContent:'center', marginTop:'25px'}}>
+          {editing ? (
+            <>
+              <button className="main-btn" onClick={handleSave}>💾 שמור</button>
+              <button className="main-btn" style={{background:'#aaa'}} onClick={() => setEditing(false)}>ביטול</button>
+            </>
+          ) : (
+            <button className="main-btn" onClick={() => setEditing(true)}>✏️ עריכה</button>
+          )}
         </div>
+        {saved && <p style={{textAlign:'center', color:'green', marginTop:'10px'}}>✅ נשמר בהצלחה!</p>}
       </div>
 
-      <div className="bottom-actions">
-        <div className="mini-action" onClick={() => navigate("/")}>
-          ראשי
-        </div>
-
-        <div className="mini-action">AI</div>
-
-        <div
-          className="mini-action"
-          onClick={() => document.getElementById("fileUpload").click()}
-        >
-          העלאה
-        </div>
-
-        <div className="mini-action">חיפוש</div>
-        <div className="mini-action">מיון</div>
-        <div className="mini-action">קטגוריה</div>
+      <div className="bottom-actions" style={{marginTop:'40px'}}>
+        <div className="mini-action" onClick={() => navigate('/dashboard')}>🏠 ראשי</div>
+        <div className="mini-action" onClick={() => navigate('/documents')}>📁 מסמכים</div>
       </div>
-
-      {uploadedFiles.length > 0 && (
-        <div className="uploaded-files">
-          <h3>המסמכים שהועלו</h3>
-
-          {uploadedFiles.map((file) => (
-            <div key={file.id} className="uploaded-file">
-              <span>{file.name}</span>
-
-              <a href={file.url} target="_blank">
-                צפייה
-              </a>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
-  );
+  )
 }
+
+export default PersonalArea
