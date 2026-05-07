@@ -4,7 +4,7 @@ import { db } from "../firebase"
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
-const ANTHROPIC_API_KEY = import.meta.env.VITE_ANTHROPIC_API_KEY
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY
 
 export const uploadFile = async (file) => {
   const formData = new FormData()
@@ -39,51 +39,50 @@ export const analyzeDocument = async (file) => {
       reader.readAsDataURL(file)
     })
 
-    const mediaType = isImage ? file.type : 'application/pdf'
-
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-4-5',
-        max_tokens: 1024,
-        messages: [
-          {
-            role: 'user',
-            content: [
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
               {
-                type: isPDF ? 'document' : 'image',
-                source: {
-                  type: 'base64',
-                  media_type: mediaType,
+                inline_data: {
+                  mime_type: file.type,
                   data: base64
                 }
               },
               {
-                type: 'text',
-                text: `אנא נתח את המסמך הרפואי הזה והחזר תשובה בפורמט JSON בלבד:
+                text: `אתה עוזר רפואי שמסייע למטופלים להבין את המסמכים שלהם.
+נתח את המסמך הרפואי והחזר תשובה בפורמט JSON בלבד, ללא טקסט נוסף:
 {
-  "category": "קטגוריה מתוך: בדיקות דם, דימות, תרופות, סיכומי ביקורים, הפניות, אחר",
-  "subFolder": "תיקיית משנה ספציפית (למשל: MRI, CT, אולטרסאונד, בדיקת דם כללית)",
-  "summary": "סיכום קצר של 2-3 משפטים בעברית",
-  "date": "תאריך המסמך בפורמט YYYY-MM-DD אם קיים, אחרת תאריך היום"
+  "category": "קטגוריה אחת מתוך: בדיקות דם, דימות, תרופות, סיכומי ביקורים, הפניות, אחר",
+  "subFolder": "תיקיית משנה ספציפית (למשל: MRI, CT, אולטרסאונד, בדיקת דם כללית, המטולוגיה)",
+  "summary": "סיכום של 2-3 משפטים בעברית פשוטה ומובנת לאדם שאינו רופא - מה הבדיקה, מה הממצאים העיקריים",
+  "date": "תאריך המסמך בפורמט YYYY-MM-DD אם מופיע, אחרת תאריך היום"
 }`
               }
             ]
-          }
-        ]
-      })
-    })
+          }]
+        })
+      }
+    )
 
     const data = await response.json()
-    const text = data.content[0].text
-    const clean = text.replace(/```json|```/g, '').trim()
-    return JSON.parse(clean)
+    console.log('Gemini response:', data)
+
+    if (!data.candidates || data.candidates.length === 0) {
+      console.error('Gemini blocked or empty:', data)
+      throw new Error('No candidates')
+    }
+
+    const text = data.candidates[0].content.parts[0].text
+    console.log('Gemini text:', text)
+
+    const jsonMatch = text.match(/\{[\s\S]*\}/)
+    if (!jsonMatch) throw new Error('No JSON in response')
+    return JSON.parse(jsonMatch[0])
 
   } catch (error) {
     console.error('שגיאה בניתוח המסמך:', error)

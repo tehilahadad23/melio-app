@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { getDocuments, addDocument, deleteDocument, uploadFile, analyzeDocument } from '../services/documentService'
 import { useNavigate } from 'react-router-dom'
+import { identifyDocument } from '../services/aiService'
+import { getDoctors } from '../services/doctorService'
 
 const DOCUMENT_TYPES = [
   "בדיקות דם", "דימות", "תרופות",
@@ -28,16 +30,21 @@ function DocumentsPage() {
   const [analyzing, setAnalyzing] = useState(false)
   const [aiResult, setAiResult] = useState(null)
   const [openFolders, setOpenFolders] = useState({})
+  const [shareDoc, setShareDoc] = useState(null)
+  const [doctors, setDoctors] = useState([])
+  const [showDoctors, setShowDoctors] = useState(false)
   const [newDoc, setNewDoc] = useState({
     name: '', type: '', subFolder: '', date: '', summary: '', fileUrl: ''
   })
 
   useEffect(() => {
-    const fetchDocs = async () => {
+    const fetchData = async () => {
       const docs = await getDocuments(user.uid)
       setDocuments(docs)
+      const docsList = await getDoctors(user.uid)
+      setDoctors(docsList)
     }
-    fetchDocs()
+    fetchData()
   }, [user])
 
   const handleFileChange = async (e) => {
@@ -93,6 +100,35 @@ function DocumentsPage() {
     a.download = fileName
     a.click()
     window.URL.revokeObjectURL(url)
+  }
+
+  const handleCopyLink = (fileUrl) => {
+    navigator.clipboard.writeText(fileUrl)
+    alert('הקישור הועתק! 📋')
+    setShareDoc(null)
+  }
+
+  const handleShareWhatsApp = (doc) => {
+    const text = `שלום, מצרף/ת לך מסמך רפואי: ${doc.name}\n${doc.fileUrl}`
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`
+    window.open(url, '_blank')
+    setShareDoc(null)
+  }
+
+  const handleShareEmail = (doc) => {
+    const subject = `מסמך רפואי: ${doc.name}`
+    const body = `שלום,\n\nמצרף/ת לך מסמך רפואי: ${doc.name}\n\nקישור לקובץ: ${doc.fileUrl}\n\nתודה`
+    const url = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    window.location.href = url
+    setShareDoc(null)
+  }
+  const handleShareToDoctor = (doctor, doc) => {
+    const subject = `מסמך רפואי: ${doc.name}`
+    const body = `שלום ${doctor.name},\n\nמצרפת לעיונך מסמך רפואי: ${doc.name}\n\nקישור לקובץ: ${doc.fileUrl}\n\nתודה רבה`
+    const url = `mailto:${doctor.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    window.location.href = url
+    setShareDoc(null)
+    setShowDoctors(false)
   }
 
   const toggleFolder = (key) => {
@@ -201,7 +237,7 @@ function DocumentsPage() {
                       <p className="text-teal-600 font-medium">מעלה קובץ...</p>
                     ) : aiResult ? (
                       <div className="text-right">
-                        <p className="text-emerald-600 font-medium mb-2">✅ הקובץ הועלה ונותח!</p>
+                        <p className="text-emerald-600 font-medium mb-2">✅ הקובץ הועלה !</p>
                         <p className="text-sm text-slate-700 font-medium">
                           📁 {aiResult.category} ← {aiResult.subFolder}
                         </p>
@@ -390,6 +426,14 @@ function DocumentsPage() {
                                         הורדה
                                       </button>
                                     )}
+                                    {doc.fileUrl && (
+                                      <button
+                                        onClick={() => setShareDoc(doc)}
+                                        className="text-xs bg-purple-50 text-purple-600 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition-colors font-medium"
+                                      >
+                                        שיתוף
+                                      </button>
+                                    )}
                                     <button
                                       onClick={() => handleDelete(doc.id)}
                                       className="text-xs bg-red-50 text-red-500 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors font-medium"
@@ -422,7 +466,101 @@ function DocumentsPage() {
           )}
         </div>
       </div>
+      {/* חלון שיתוף */}
+      {shareDoc && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+          onClick={() => setShareDoc(null)}
+        >
+          <div
+            className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold text-slate-800 mb-2">שיתוף מסמך</h3>
+            <p className="text-slate-500 text-sm mb-6">{shareDoc.name}</p>
+
+            <div className="space-y-3">
+              <button
+                onClick={() => handleCopyLink(shareDoc.fileUrl)}
+                className="w-full flex items-center gap-3 bg-slate-50 hover:bg-slate-100 p-4 rounded-xl transition-colors"
+              >
+                <span className="text-2xl">📋</span>
+                <div className="text-right">
+                  <p className="font-medium text-slate-800">העתק קישור</p>
+                  <p className="text-xs text-slate-500">העתק את הלינק ללוח</p>
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleShareWhatsApp(shareDoc)}
+                className="w-full flex items-center gap-3 bg-green-50 hover:bg-green-100 p-4 rounded-xl transition-colors"
+              >
+                <span className="text-2xl">💬</span>
+                <div className="text-right">
+                  <p className="font-medium text-slate-800">שיתוף בוואטסאפ</p>
+                  <p className="text-xs text-slate-500">שלחי דרך WhatsApp</p>
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleShareEmail(shareDoc)}
+                className="w-full flex items-center gap-3 bg-blue-50 hover:bg-blue-100 p-4 rounded-xl transition-colors"
+              >
+                <span className="text-2xl">📧</span>
+                <div className="text-right">
+                  <p className="font-medium text-slate-800">שלח במייל</p>
+                  <p className="text-xs text-slate-500">שלחי במייל לכל אחד</p>
+                </div>
+              </button>
+            </div>
+
+            <button
+              onClick={() => setShareDoc(null)}
+              className="w-full mt-4 text-slate-500 hover:text-slate-700 text-sm py-2"
+            >
+              <button
+                onClick={() => setShowDoctors(!showDoctors)}
+                className="w-full flex items-center gap-3 bg-purple-50 hover:bg-purple-100 p-4 rounded-xl transition-colors"
+              >
+                <span className="text-2xl">🩺</span>
+                <div className="text-right">
+                  <p className="font-medium text-slate-800">שלח לרופא</p>
+                  <p className="text-xs text-slate-500">בחירת רופא מהרשימה</p>
+                </div>
+              </button>
+
+              {showDoctors && (
+                <div className="bg-slate-50 rounded-xl p-3 max-h-60 overflow-y-auto">
+                  {doctors.length === 0 ? (
+                    <p className="text-center text-sm text-slate-500 py-4">
+                      אין רופאים שמורים. הוסיפי רופאים בדף "הרופאים שלי"
+                    </p>
+                  ) : (
+                    doctors.map(doctor => (
+                      <button
+                        key={doctor.id}
+                        onClick={() => handleShareToDoctor(doctor, shareDoc)}
+                        className="w-full flex items-center gap-3 hover:bg-white p-3 rounded-lg transition-colors mb-1"
+                      >
+                        <span className="text-xl">👨‍⚕️</span>
+                        <div className="text-right flex-1">
+                          <p className="font-medium text-slate-800 text-sm">{doctor.name}</p>
+                          {doctor.specialty && (
+                            <p className="text-xs text-slate-500">{doctor.specialty}</p>
+                          )}
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+              ביטול
+            </button>
+          </div>
+        </div>
+      )}
     </div>
+
   )
 }
 

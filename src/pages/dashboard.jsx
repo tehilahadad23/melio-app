@@ -29,6 +29,9 @@ export default function Dashboard() {
 
   return (
     <div style={{ padding: "20px" }}>
+      <button onClick={() => navigate('/doctors')}>
+        הרופאים שלי 👨‍⚕️
+      </button>
       <h1>המסמכים שלי</h1>
       {docs.map((doc) => (
         <div key={doc.id} style={{ border: "1px solid #ccc", margin: "10px", padding: "10px" }}>
