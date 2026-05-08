@@ -6,6 +6,8 @@ import DocumentsPage from './pages/DocumentsPage'
 import RegisterPage from './pages/RegisterPage'
 import { useAuth } from './context/AuthContext'
 import DoctorsPage from './pages/DoctorsPage'
+import PersonalArea from './pages/personalArea'
+import CategoryPage from './pages/categoryPage'
 
 function App() {
   const { user } = useAuth()
@@ -33,6 +35,14 @@ function App() {
         <Route
           path="/doctors"
           element={user ? <DoctorsPage /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/personal"
+          element={user ? <PersonalArea /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/category/:category"
+          element={user ? <CategoryPage /> : <Navigate to="/login" />}
         />
       </Routes>
     </BrowserRouter>

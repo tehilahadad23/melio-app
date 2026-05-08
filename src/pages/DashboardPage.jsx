@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { logout } from '../services/authService'
 import { getDocuments } from '../services/documentService'
+import Navbar from '../components/Navbar'
 
 function DashboardPage() {
   const { user, userProfile } = useAuth()
@@ -25,170 +26,143 @@ function DashboardPage() {
     fetchDocuments()
   }, [user])
 
-  const recentDocs = documents.slice(-3).reverse()
+  const recentDocs = [...documents]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 3)
+
+  const lastUpload = documents.length > 0
+    ? new Date(Math.max(...documents.map(d => new Date(d.createdAt)))).toLocaleDateString('he-IL')
+    : '—'
 
   return (
-    <div className="min-h-screen bg-slate-50" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-[#F5F1EC] to-[#E8DED2]" dir="rtl">
+      <Navbar />
 
-      {/* סרגל ניווט עליון */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-teal-700">Melio</h1>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-slate-500">{today}</span>
-            <button
-              onClick={logout}
-              className="text-sm text-slate-500 hover:text-red-500 transition-colors"
-            >
-              התנתקות
-            </button>
-          </div>
-        </div>
+      <div className="flex flex-col items-center px-5 pt-8 pb-20">
+      <p className="text-[#3A3A3A]/60 text-sm mb-6">{today}</p>
+
+      {/* ברכה */}
+      <div className="w-full max-w-xl bg-white/75 border border-[#CBBBAA] rounded-[35px] px-10 py-8 shadow-md text-center mb-8">
+        <h2 className="text-2xl font-bold text-[#A89582] mb-1">
+          שלום, {userProfile?.firstName || 'משתמש'} 👋
+        </h2>
+        <p className="text-gray-500 text-sm">ברוכה הבאה לאזור האישי שלך</p>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-10">
+      {/* כרטיסי סטטיסטיקה */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-3xl mb-8">
 
-        {/* ברכה */}
-        <div className="mb-10">
-          <h2 className="text-3xl font-bold text-slate-800 mb-1">
-            שלום, {userProfile?.firstName} 👋
-          </h2>
-          <p className="text-slate-500">ברוכה הבאה לאזור האישי שלך</p>
+        <div className="bg-white/75 border border-[#CBBBAA] rounded-[25px] p-5 text-center shadow-sm">
+          <div className="text-3xl mb-2">📋</div>
+          <div className="text-3xl font-bold text-[#A89582]">
+            {loading ? '...' : documents.length}
+          </div>
+          <div className="text-xs text-gray-500 mt-1">מסמכים במערכת</div>
         </div>
 
-        {/* כרטיסי סטטיסטיקה */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
-
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-2xl">
-                📋
-              </div>
-              <span className="text-xs text-slate-400 bg-slate-50 px-2 py-1 rounded-full">
-                סה"כ
-              </span>
-            </div>
-            <div className="text-3xl font-bold text-slate-800 mb-1">
-              {loading ? '...' : documents.length}
-            </div>
-            <div className="text-sm text-slate-500">מסמכים במערכת</div>
+        <div className="bg-white/75 border border-[#CBBBAA] rounded-[25px] p-5 text-center shadow-sm">
+          <div className="text-3xl mb-2">📅</div>
+          <div className="text-base font-bold text-[#A89582] leading-tight">
+            {loading ? '...' : lastUpload}
           </div>
-
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 rounded-xl bg-sky-50 flex items-center justify-center text-2xl">
-                📅
-              </div>
-              <span className="text-xs text-slate-400 bg-slate-50 px-2 py-1 rounded-full">
-                אחרון
-              </span>
-            </div>
-            <div className="text-lg font-bold text-slate-800 mb-1">
-              {loading ? '...' : documents.length > 0
-                ? new Date(documents[documents.length - 1].createdAt)
-                  .toLocaleDateString('he-IL')
-                : 'אין מסמכים'}
-            </div>
-            <div className="text-sm text-slate-500">מסמך אחרון שהועלה</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl p-6 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl mb-4">
-              ➕
-            </div>
-            <div className="text-white font-bold text-lg mb-1">
-              הוספת מסמך חדש
-            </div>
-            <div className="text-teal-100 text-sm mb-4">
-              העלי בדיקה, מרשם או סיכום רופא
-            </div>
-            <button
-              onClick={() => navigate('/documents')}
-              className="bg-white text-teal-700 text-sm font-semibold px-4 py-2 rounded-xl hover:bg-teal-50 transition-colors"
-            >
-              להעלאה ←
-            </button>
-          </div>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-2xl">
-                👨‍⚕️
-              </div>
-            </div>
-            <div className="text-lg font-bold text-slate-800 mb-1">
-              הרופאים שלי
-            </div>
-            <div className="text-sm text-slate-500 mb-4">
-              ניהול אנשי הקשר הרפואיים
-            </div>
-            <button
-              onClick={() => navigate('/doctors')}
-              className="bg-purple-600 text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-purple-700 transition-colors"
-            >
-              לרופאים ←
-            </button>
-          </div>
-
+          <div className="text-xs text-gray-500 mt-1">העלאה אחרונה</div>
         </div>
 
-        {/* מסמכים אחרונים */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold text-slate-800">מסמכים אחרונים</h3>
+        <div
+          onClick={() => navigate('/documents')}
+          className="bg-gradient-to-br from-[#A89582] to-[#8f7d6d] rounded-[25px] p-5 text-center shadow-md cursor-pointer hover:scale-105 transition-transform"
+        >
+          <div className="text-3xl mb-2">➕</div>
+          <div className="text-base font-bold text-white">הוסף מסמך</div>
+          <div className="text-xs text-white/80 mt-1">בדיקה, מרשם, סיכום</div>
+        </div>
+
+        <div
+          onClick={() => navigate('/doctors')}
+          className="bg-white/75 border border-[#CBBBAA] rounded-[25px] p-5 text-center shadow-sm cursor-pointer hover:scale-105 transition-transform"
+        >
+          <div className="text-3xl mb-2">👨‍⚕️</div>
+          <div className="text-base font-bold text-[#A89582]">הרופאים שלי</div>
+          <div className="text-xs text-gray-500 mt-1">אנשי קשר רפואיים</div>
+        </div>
+
+      </div>
+
+      {/* מסמכים אחרונים */}
+      <div className="w-full max-w-2xl bg-white/75 border border-[#CBBBAA] rounded-[30px] px-7 py-6 shadow-md">
+
+        <div className="flex justify-between items-center mb-5">
+          <h3 className="text-lg font-bold text-[#A89582]">מסמכים אחרונים</h3>
+          <button
+            onClick={() => navigate('/documents')}
+            className="text-xs text-[#A89582] hover:text-[#8f7d6d] transition-colors"
+          >
+            לכל המסמכים ←
+          </button>
+        </div>
+
+        {loading ? (
+          <p className="text-center text-gray-400 py-5">⏳ טוען...</p>
+        ) : recentDocs.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-4xl mb-3">📭</p>
+            <p className="text-gray-500 mb-4">אין מסמכים עדיין</p>
             <button
               onClick={() => navigate('/documents')}
-              className="text-sm text-teal-600 hover:text-teal-700 font-medium"
+              className="bg-[#A89582] hover:bg-[#8f7d6d] text-white px-6 py-2 rounded-full text-sm transition-colors"
             >
-              לכל המסמכים ←
+              העלאת מסמך ראשון
             </button>
           </div>
-
-          {loading ? (
-            <div className="text-center py-12 text-slate-400">
-              <div className="text-4xl mb-3">⏳</div>
-              <p>טוען מסמכים...</p>
-            </div>
-          ) : recentDocs.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">
-              <div className="text-4xl mb-3">📭</div>
-              <p className="font-medium text-slate-600 mb-1">אין מסמכים עדיין</p>
-              <p className="text-sm">התחילי בהעלאת המסמך הרפואי הראשון שלך</p>
-              <button
+        ) : (
+          <div className="flex flex-col gap-3">
+            {recentDocs.map(doc => (
+              <div
+                key={doc.id}
                 onClick={() => navigate('/documents')}
-                className="mt-4 bg-teal-600 text-white text-sm font-semibold px-6 py-2 rounded-xl hover:bg-teal-700 transition-colors"
+                className="flex items-center gap-3 px-4 py-3 rounded-[18px] bg-[#CBBBAA]/20 hover:bg-[#CBBBAA]/40 cursor-pointer transition-colors"
               >
-                העלאת מסמך ראשון
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {recentDocs.map((doc) => (
-                <div
-                  key={doc.id}
-                  className="flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors border border-slate-100"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-2xl flex-shrink-0">
-                    📄
+                <span className="text-2xl">📄</span>
+                <div className="flex-1 text-right">
+                  <div className="font-semibold text-[#3A3A3A] text-sm">
+                    {doc.name || 'מסמך רפואי'}
                   </div>
-                  <div className="flex-1 text-right">
-                    <div className="font-semibold text-slate-800">
-                      {doc.name || doc.title || 'מסמך רפואי'}
-                    </div>
-                    <div className="text-sm text-slate-500">
-                      {new Date(doc.createdAt).toLocaleDateString('he-IL')}
-                    </div>
+                  <div className="text-xs text-gray-400">
+                    {doc.type} · {new Date(doc.createdAt).toLocaleDateString('he-IL')}
                   </div>
-                  <button
-                    onClick={() => navigate('/documents')}
-                    className="text-sm text-teal-600 hover:text-teal-700 font-medium flex-shrink-0"
-                  >
-                    צפייה ←
-                  </button>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+                <span className="text-xs text-[#A89582]">צפייה ←</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+      </div>
+
+      {/* ניווט תחתון */}
+      <div className="flex gap-4 flex-wrap justify-center mt-10">
+        {[
+          { icon: '📁', label: 'מסמכים', path: '/documents' },
+          { icon: '👨‍⚕️', label: 'רופאים', path: '/doctors' },
+          { icon: '👤', label: 'פרופיל', path: '/personal' },
+        ].map(item => (
+          <button
+            key={item.path}
+            onClick={() => navigate(item.path)}
+            className="w-[75px] h-[75px] rounded-full bg-[#CBBBAA] hover:bg-[#A89582] hover:text-white text-[#3A3A3A] flex flex-col items-center justify-center text-xs font-medium transition-all hover:scale-110 shadow-sm"
+          >
+            <span className="text-lg">{item.icon}</span>
+            {item.label}
+          </button>
+        ))}
+        <button
+          onClick={logout}
+          className="w-[75px] h-[75px] rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700 flex flex-col items-center justify-center text-xs font-medium transition-all hover:scale-110 shadow-sm"
+        >
+          <span className="text-lg">🚪</span>
+          יציאה
+        </button>
+      </div>
 
       </div>
     </div>
