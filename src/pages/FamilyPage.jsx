@@ -127,13 +127,13 @@ function FamilyPage() {
                   )}
                   <div className="flex flex-col gap-2">
                     <button
-                      onClick={() => navigate('/family/' + member.id + '/documents')}
+                      onClick={() => navigate('/documents?member=' + member.id + '&name=' + encodeURIComponent(member.name))}
                       className="w-full bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white py-2 rounded-full text-xs font-medium hover:shadow-sm transition-all"
                     >
                       מסמכים רפואיים
                     </button>
                     <button
-                      onClick={() => navigate('/family/' + member.id + '/timeline')}
+                      onClick={() => navigate('/timeline?member=' + member.id + '&name=' + encodeURIComponent(member.name))}
                       className="w-full border border-[#CBBBAA] text-[#3A3A3A] py-2 rounded-full text-xs font-medium hover:bg-[#E8DED2] transition-colors"
                     >
                       ציר זמן

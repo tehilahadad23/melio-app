@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { getDocuments, deleteDocument, addDocument, uploadFile } from '../services/documentService'
 import { getDoctors } from '../services/doctorService'
 import { getTasks, toggleTask, deleteTask } from '../services/tasksService'
+import { getMembers } from '../services/familyService'
 import Navbar from '../components/Navbar'
 
 function CategoryPage() {
@@ -14,8 +15,9 @@ function CategoryPage() {
   const [selectedDoc, setSelectedDoc] = useState(null)
   const [showAddForm, setShowAddForm] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [newDoc, setNewDoc] = useState({ name: '', date: '', notes: '', fileUrl: '', subFolder: '' })
+  const [newDoc, setNewDoc] = useState({ name: '', date: '', notes: '', fileUrl: '', subFolder: '', memberId: '', memberName: '' })
   const [doctors, setDoctors] = useState([])
+  const [members, setMembers] = useState([])
   const [showDoctorShare, setShowDoctorShare] = useState(false)
   const [showAnalysis, setShowAnalysis] = useState(false)
   const [activeSubFolder, setActiveSubFolder] = useState(null)
@@ -27,12 +29,13 @@ function CategoryPage() {
 
   useEffect(() => {
     const fetchAll = async () => {
-      const [docs, docsList, allTasks] = await Promise.all([
-        getDocuments(user.uid), getDoctors(user.uid), getTasks(user.uid)
+      const [docs, docsList, allTasks, membersList] = await Promise.all([
+        getDocuments(user.uid), getDoctors(user.uid), getTasks(user.uid), getMembers(user.uid)
       ])
       const filtered = docs.filter(d => d.type === catDecoded)
       setDocuments(filtered)
       setDoctors(docsList)
+      setMembers(membersList)
       const docNames = new Set(filtered.map(d => d.name))
       setTasks(allTasks.filter(t => docNames.has(t.documentName)))
     }
@@ -78,7 +81,7 @@ function CategoryPage() {
     const docs = await getDocuments(user.uid)
     setDocuments(docs.filter(d => d.type === catDecoded))
     setShowAddForm(false)
-    setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '' })
+    setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '', memberId: '', memberName: '' })
     setShowNewSubFolder(false)
     setNewSubFolder('')
   }
@@ -289,10 +292,27 @@ function CategoryPage() {
           <input type="date" value={newDoc.date} onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })} className={inputClass} />
           <input placeholder="הערות (אופציונלי)" value={newDoc.notes} onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass} />
 
+          {members.length > 0 && (
+            <div className="mb-3">
+              <label className="text-xs text-[#A89582] font-medium block mb-1.5">עבור מי?</label>
+              <select
+                value={newDoc.memberId || ''}
+                onChange={(e) => {
+                  const m = members.find(x => x.id === e.target.value)
+                  setNewDoc(p => ({ ...p, memberId: e.target.value || '', memberName: m?.name || '' }))
+                }}
+                className={inputClass}
+              >
+                <option value="">אני (עצמי)</option>
+                {members.map(m => <option key={m.id} value={m.id}>{m.name} · {m.relation}</option>)}
+              </select>
+            </div>
+          )}
+
           <div className="flex gap-3 justify-center mt-2">
             <button onClick={handleAdd} disabled={uploading}
               className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-7 py-2.5 rounded-full text-sm font-semibold hover:shadow-md transition-all disabled:opacity-50">שמור</button>
-            <button onClick={() => { setShowAddForm(false); setShowNewSubFolder(false); setNewSubFolder(''); setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '' }) }}
+            <button onClick={() => { setShowAddForm(false); setShowNewSubFolder(false); setNewSubFolder(''); setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '', memberId: '', memberName: '' }) }}
               className="border border-[#CBBBAA] text-[#3A3A3A] px-7 py-2.5 rounded-full text-sm font-semibold hover:bg-[#E8DED2] transition-colors">ביטול</button>
           </div>
         </div>
@@ -349,6 +369,7 @@ function CategoryPage() {
                   </div>
                   <div className="flex-1 text-right">
                     <p className="text-sm font-semibold text-[#3A3A3A]">{doc.name}</p>
+                    {doc.memberName && <p className="text-xs text-[#A89582]/80 mt-0.5">עבור: {doc.memberName}</p>}
                     {doc.notes && <p className="text-xs text-[#3A3A3A]/50 mt-0.5 line-clamp-1">{doc.notes}</p>}
                   </div>
                   <div className="text-right flex-shrink-0">

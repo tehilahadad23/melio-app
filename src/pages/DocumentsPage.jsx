@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { getDocuments, addDocument, deleteDocument, uploadFile, analyzeDocument } from '../services/documentService'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { getDoctors } from '../services/doctorService'
 import { addTask } from '../services/tasksService'
+import { getMembers } from '../services/familyService'
 import Navbar from '../components/Navbar'
 
 const DEFAULT_TYPES = ["בדיקות דם", "דימות", "תרופות", "סיכומי ביקורים", "הפניות", "אחר"]
@@ -93,6 +94,7 @@ function ShareMenu({ urls, names, onClose, doctors = [] }) {
 function DocumentsPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [documents, setDocuments] = useState([])
   const [search, setSearch] = useState('')
   const [showAddForm, setShowAddForm] = useState(false)
@@ -100,7 +102,7 @@ function DocumentsPage() {
   const [analyzing, setAnalyzing] = useState(false)
   const [aiResult, setAiResult] = useState(null)
   const [shareData, setShareData] = useState(null)
-  const [newDoc, setNewDoc] = useState({ name: '', type: '', date: '', notes: '', fileUrl: '' })
+  const [newDoc, setNewDoc] = useState({ name: '', type: '', date: '', notes: '', fileUrl: '', memberId: '', memberName: '' })
   const [docTypes, setDocTypes] = useState(() => {
     const saved = localStorage.getItem('docTypes')
     return saved ? JSON.parse(saved) : DEFAULT_TYPES
@@ -108,12 +110,21 @@ function DocumentsPage() {
   const [newCategory, setNewCategory] = useState('')
   const [showAddCategory, setShowAddCategory] = useState(false)
   const [doctors, setDoctors] = useState([])
+  const [members, setMembers] = useState([])
+  const [activeMember, setActiveMember] = useState(null)
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const memberParam = params.get('member')
+    if (memberParam) setActiveMember(memberParam)
+
     const fetchAll = async () => {
-      const [docs, docs2] = await Promise.all([getDocuments(user.uid), getDoctors(user.uid)])
+      const [docs, docs2, membersList] = await Promise.all([
+        getDocuments(user.uid), getDoctors(user.uid), getMembers(user.uid)
+      ])
       setDocuments(docs)
       setDoctors(docs2)
+      setMembers(membersList)
     }
     fetchAll()
   }, [user])
@@ -161,7 +172,7 @@ function DocumentsPage() {
     setDocuments(docs)
     setShowAddForm(false)
     setAiResult(null)
-    setNewDoc({ name: '', type: '', date: '', notes: '', fileUrl: '' })
+    setNewDoc({ name: '', type: '', date: '', notes: '', fileUrl: '', memberId: '', memberName: '' })
   }
 
   const shareCategory = (type) => {
@@ -170,9 +181,13 @@ function DocumentsPage() {
     setShareData({ urls: docs.map(d => d.fileUrl), names: docs.map(d => d.name) })
   }
 
-  const filteredDocs = documents.filter(d =>
-    d.name.toLowerCase().includes(search.toLowerCase())
-  )
+  const filteredDocs = documents.filter(d => {
+    const nameMatch = d.name.toLowerCase().includes(search.toLowerCase())
+    if (!nameMatch) return false
+    if (!activeMember) return true
+    if (activeMember === 'self') return !d.memberId
+    return d.memberId === activeMember
+  })
 
   const groupedDocs = docTypes.reduce((acc, type) => {
     acc[type] = filteredDocs.filter(d => d.type === type)
@@ -268,18 +283,55 @@ function DocumentsPage() {
           <input type="date" value={newDoc.date}
             onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })} className={inputClass + ' mb-3'} />
           <input placeholder="הערות (אופציונלי)" value={newDoc.notes}
-            onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass + ' mb-4'} />
+            onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass + ' mb-3'} />
+
+          {members.length > 0 && (
+            <div className="mb-4">
+              <label className="text-xs text-[#A89582] font-medium block mb-1.5">עבור מי?</label>
+              <select
+                value={newDoc.memberId || ''}
+                onChange={(e) => {
+                  const m = members.find(x => x.id === e.target.value)
+                  setNewDoc(p => ({ ...p, memberId: e.target.value || '', memberName: m?.name || '' }))
+                }}
+                className={inputClass}
+              >
+                <option value="">אני (עצמי)</option>
+                {members.map(m => <option key={m.id} value={m.id}>{m.name} · {m.relation}</option>)}
+              </select>
+            </div>
+          )}
 
           <div className="flex gap-3 justify-center">
             <button onClick={handleAdd} disabled={uploading || analyzing}
               className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-7 py-2.5 rounded-full text-sm font-semibold hover:shadow-md transition-all disabled:opacity-50">
               שמור
             </button>
-            <button onClick={() => { setShowAddForm(false); setAiResult(null); setNewDoc({ name: '', type: '', date: '', notes: '', fileUrl: '' }) }}
+            <button onClick={() => { setShowAddForm(false); setAiResult(null); setNewDoc({ name: '', type: '', date: '', notes: '', fileUrl: '', memberId: '', memberName: '' }) }}
               className="border border-[#CBBBAA] text-[#3A3A3A] px-7 py-2.5 rounded-full text-sm font-semibold hover:bg-[#E8DED2] transition-colors">
               ביטול
             </button>
           </div>
+        </div>
+      )}
+
+      {/* פילטר בני משפחה */}
+      {members.length > 0 && (
+        <div className="flex gap-2 flex-wrap justify-center mb-4">
+          <button onClick={() => setActiveMember(null)}
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${!activeMember ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'}`}>
+            הכל
+          </button>
+          <button onClick={() => setActiveMember('self')}
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${activeMember === 'self' ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'}`}>
+            שלי
+          </button>
+          {members.map(m => (
+            <button key={m.id} onClick={() => setActiveMember(m.id)}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${activeMember === m.id ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'}`}>
+              {m.name}
+            </button>
+          ))}
         </div>
       )}
 

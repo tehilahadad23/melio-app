@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getDocuments } from '../services/documentService'
+import { getMembers } from '../services/familyService'
 import Navbar from '../components/Navbar'
 
 const TYPE_COLORS = {
@@ -32,18 +33,36 @@ const HEBREW_MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי
 function TimelinePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [documents, setDocuments] = useState([])
   const [loading, setLoading] = useState(true)
   const [activeFilter, setActiveFilter] = useState(null)
+  const [members, setMembers] = useState([])
+  const [activeMember, setActiveMember] = useState(null)
+  const [activeMemberName, setActiveMemberName] = useState('')
 
   useEffect(() => {
-    getDocuments(user.uid).then(docs => {
+    const params = new URLSearchParams(location.search)
+    const memberParam = params.get('member')
+    const nameParam = params.get('name')
+    if (memberParam) { setActiveMember(memberParam); setActiveMemberName(nameParam || '') }
+
+    const fetchAll = async () => {
+      const [docs, membersList] = await Promise.all([getDocuments(user.uid), getMembers(user.uid)])
       setDocuments(docs.filter(d => d.date).sort((a, b) => new Date(b.date) - new Date(a.date)))
+      setMembers(membersList)
       setLoading(false)
-    })
+    }
+    fetchAll()
   }, [user])
 
-  const filtered = activeFilter ? documents.filter(d => d.type === activeFilter) : documents
+  const memberFiltered = (() => {
+    if (!activeMember) return documents
+    if (activeMember === 'self') return documents.filter(d => !d.memberId)
+    return documents.filter(d => d.memberId === activeMember)
+  })()
+
+  const filtered = activeFilter ? memberFiltered.filter(d => d.type === activeFilter) : memberFiltered
 
   const grouped = filtered.reduce((acc, doc) => {
     const d = new Date(doc.date)
@@ -62,9 +81,31 @@ function TimelinePage() {
       <div className="max-w-2xl mx-auto px-5 pt-8 pb-20">
 
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-[#3A3A3A]">ציר זמן רפואי</h1>
-          <p className="text-sm text-[#A89582] mt-0.5">{documents.length} אירועים רפואיים</p>
+          <h1 className="text-2xl font-bold text-[#3A3A3A]">
+            ציר זמן רפואי{activeMemberName ? ` — ${activeMemberName}` : ''}
+          </h1>
+          <p className="text-sm text-[#A89582] mt-0.5">{filtered.length} אירועים רפואיים</p>
         </div>
+
+        {/* פילטר בני משפחה */}
+        {members.length > 0 && (
+          <div className="flex gap-2 flex-wrap mb-4">
+            <button onClick={() => { setActiveMember(null); setActiveMemberName('') }}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${!activeMember ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'}`}>
+              הכל
+            </button>
+            <button onClick={() => { setActiveMember('self'); setActiveMemberName('') }}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${activeMember === 'self' ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'}`}>
+              שלי
+            </button>
+            {members.map(m => (
+              <button key={m.id} onClick={() => { setActiveMember(m.id); setActiveMemberName(m.name) }}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${activeMember === m.id ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'}`}>
+                {m.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* פילטר סוגים */}
         {allTypes.length > 1 && (
