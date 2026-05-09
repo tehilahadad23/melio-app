@@ -5,6 +5,8 @@ import { logout } from '../services/authService'
 const NAV_ITEMS = [
   { icon: '🏠', label: 'ראשי', path: '/dashboard' },
   { icon: '📁', label: 'מסמכים', path: '/documents' },
+  { icon: '📅', label: 'ציר זמן', path: '/timeline' },
+  { icon: '👨‍👩‍👧', label: 'משפחה', path: '/family' },
   { icon: '👨‍⚕️', label: 'רופאים', path: '/doctors' },
   { icon: '👤', label: 'האזור האישי', path: '/personal' },
   { icon: '💬', label: 'קהילה', path: '/forum' },

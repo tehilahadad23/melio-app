@@ -10,6 +10,8 @@ import PersonalArea from './pages/personalArea'
 import CategoryPage from './pages/categoryPage'
 import ForumPage from './pages/ForumPage'
 import ForumGroupPage from './pages/ForumGroupPage'
+import TimelinePage from './pages/TimelinePage'
+import FamilyPage from './pages/FamilyPage'
 
 function App() {
   const { user } = useAuth()
@@ -53,6 +55,14 @@ function App() {
         <Route
           path="/forum/:groupId"
           element={user ? <ForumGroupPage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/timeline"
+          element={user ? <TimelinePage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/family"
+          element={user ? <FamilyPage /> : <Navigate to="/" />}
         />
       </Routes>
     </BrowserRouter>
