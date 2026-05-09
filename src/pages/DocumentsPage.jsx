@@ -275,7 +275,7 @@ function DocumentsPage() {
               className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-7 py-2.5 rounded-full text-sm font-semibold hover:shadow-md transition-all disabled:opacity-50">
               שמור
             </button>
-            <button onClick={() => { setShowAddForm(false); setAiResult(null) }}
+            <button onClick={() => { setShowAddForm(false); setAiResult(null); setNewDoc({ name: '', type: '', date: '', notes: '', fileUrl: '' }) }}
               className="border border-[#CBBBAA] text-[#3A3A3A] px-7 py-2.5 rounded-full text-sm font-semibold hover:bg-[#E8DED2] transition-colors">
               ביטול
             </button>

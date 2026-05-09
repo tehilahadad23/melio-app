@@ -11,7 +11,6 @@ function CategoryPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [documents, setDocuments] = useState([])
-  const [search, setSearch] = useState('')
   const [selectedDoc, setSelectedDoc] = useState(null)
   const [showAddForm, setShowAddForm] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -20,17 +19,18 @@ function CategoryPage() {
   const [showDoctorShare, setShowDoctorShare] = useState(false)
   const [showAnalysis, setShowAnalysis] = useState(false)
   const [activeSubFolder, setActiveSubFolder] = useState(null)
-  const [dateSort, setDateSort] = useState('desc')
   const [newSubFolder, setNewSubFolder] = useState('')
   const [showNewSubFolder, setShowNewSubFolder] = useState(false)
   const [tasks, setTasks] = useState([])
+
+  const catDecoded = decodeURIComponent(category)
 
   useEffect(() => {
     const fetchAll = async () => {
       const [docs, docsList, allTasks] = await Promise.all([
         getDocuments(user.uid), getDoctors(user.uid), getTasks(user.uid)
       ])
-      const filtered = docs.filter(d => d.type === decodeURIComponent(category))
+      const filtered = docs.filter(d => d.type === catDecoded)
       setDocuments(filtered)
       setDoctors(docsList)
       const docNames = new Set(filtered.map(d => d.name))
@@ -45,18 +45,21 @@ function CategoryPage() {
     return () => document.removeEventListener('keydown', handler)
   }, [])
 
+  // Sub-folders derived from documents
   const subFolders = [...new Set(documents.map(d => d.subFolder).filter(Boolean))].sort()
+  const hasSubFolders = subFolders.length > 0
 
-  const filteredDocs = documents
+  // Docs shown in the current view
+  const visibleDocs = documents
     .filter(d => {
-      const matchSearch = d.name.toLowerCase().includes(search.toLowerCase()) || (d.date || '').includes(search)
-      const matchSub = !activeSubFolder || d.subFolder === activeSubFolder
-      return matchSearch && matchSub
+      if (!activeSubFolder) return true
+      if (activeSubFolder === '__none__') return !d.subFolder
+      return d.subFolder === activeSubFolder
     })
-    .sort((a, b) => {
-      const da = new Date(a.date || 0), db = new Date(b.date || 0)
-      return dateSort === 'desc' ? db - da : da - db
-    })
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+
+  // Docs without any subFolder (shown under "כללי" or directly)
+  const docsWithoutSub = documents.filter(d => !d.subFolder)
 
   const handleFileChange = async (e) => {
     const file = e.target.files[0]
@@ -69,11 +72,13 @@ function CategoryPage() {
 
   const handleAdd = async () => {
     if (!newDoc.name || !newDoc.date) { alert('אנא מלאי שם ותאריך'); return }
-    await addDocument(user.uid, { ...newDoc, type: decodeURIComponent(category) })
+    const docToSave = { ...newDoc, type: catDecoded }
+    if (activeSubFolder && !newDoc.subFolder) docToSave.subFolder = activeSubFolder
+    await addDocument(user.uid, docToSave)
     const docs = await getDocuments(user.uid)
-    setDocuments(docs.filter(d => d.type === decodeURIComponent(category)))
+    setDocuments(docs.filter(d => d.type === catDecoded))
     setShowAddForm(false)
-    setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: '' })
+    setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '' })
     setShowNewSubFolder(false)
     setNewSubFolder('')
   }
@@ -135,17 +140,11 @@ function CategoryPage() {
         <div className="fixed inset-0 bg-black/80 z-50 flex flex-col" onClick={closeModal}>
           <div className="flex gap-2 p-4 bg-white/10 justify-center flex-wrap" onClick={e => e.stopPropagation()}>
             <button onClick={() => handleDownload(selectedDoc.fileUrl, selectedDoc.name)}
-              className="bg-[#A89582] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#8f7d6d] transition-colors">
-              הורד
-            </button>
+              className="bg-[#A89582] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#8f7d6d] transition-colors">הורד</button>
             <button onClick={() => handleShare(selectedDoc)}
-              className="bg-[#A89582] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#8f7d6d] transition-colors">
-              מייל
-            </button>
+              className="bg-[#A89582] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#8f7d6d] transition-colors">מייל</button>
             <button onClick={() => handleWhatsApp(selectedDoc)}
-              className="bg-[#25D366] text-white px-4 py-2 rounded-full text-sm font-medium hover:brightness-105 transition-colors">
-              WhatsApp
-            </button>
+              className="bg-[#25D366] text-white px-4 py-2 rounded-full text-sm font-medium hover:brightness-105 transition-colors">WhatsApp</button>
             {doctors.length > 0 && (
               <button onClick={() => setShowDoctorShare(v => !v)}
                 className="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-white/30 transition-colors border border-white/40">
@@ -153,17 +152,11 @@ function CategoryPage() {
               </button>
             )}
             <button onClick={() => handleCopy(selectedDoc)}
-              className="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-white/30 transition-colors border border-white/40">
-              העתק קישור
-            </button>
+              className="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-white/30 transition-colors border border-white/40">העתק קישור</button>
             <button onClick={() => handleDelete(selectedDoc.id)}
-              className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-red-600 transition-colors">
-              מחק
-            </button>
+              className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-red-600 transition-colors">מחק</button>
             <button onClick={closeModal}
-              className="bg-gray-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-600 transition-colors">
-              סגור
-            </button>
+              className="bg-gray-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-600 transition-colors">סגור</button>
           </div>
 
           {showDoctorShare && (
@@ -186,13 +179,9 @@ function CategoryPage() {
                 <span className="inline-block text-xs bg-[#CBBBAA]/30 text-[#A89582] px-3 py-0.5 rounded-full mb-2">{selectedDoc.subFolder}</span>
               )}
               <p className="text-[#3A3A3A]/50 text-sm mb-4">{selectedDoc.date}</p>
-
               {selectedDoc.notes && (
-                <p className="text-sm text-[#3A3A3A]/70 mb-4 leading-relaxed border-b border-[#CBBBAA]/30 pb-4">
-                  {selectedDoc.notes}
-                </p>
+                <p className="text-sm text-[#3A3A3A]/70 mb-4 leading-relaxed border-b border-[#CBBBAA]/30 pb-4">{selectedDoc.notes}</p>
               )}
-
               <div className="flex flex-wrap gap-2 mb-4">
                 <button
                   onClick={() => window.open('https://docs.google.com/viewer?url=' + encodeURIComponent(selectedDoc.fileUrl), '_blank')}
@@ -206,7 +195,6 @@ function CategoryPage() {
                   </button>
                 )}
               </div>
-
               {showAnalysis && selectedDoc.analysis && (
                 <div className="bg-[#F5F1EC] rounded-2xl p-4 text-sm text-[#3A3A3A] leading-relaxed">
                   <p className="font-semibold text-[#A89582] mb-2 text-xs uppercase tracking-wide">ניתוח AI</p>
@@ -218,59 +206,44 @@ function CategoryPage() {
         </div>
       )}
 
-      {/* כותרת */}
-      <h2 className="text-2xl font-bold text-[#3A3A3A] mb-1">
-        {decodeURIComponent(category)}
-      </h2>
-      <p className="text-sm text-[#A89582] mb-5">{documents.length} מסמכים</p>
-
-      {/* חיפוש + כפתורים */}
-      <div className="flex gap-3 mb-4 flex-wrap justify-center">
-        <input
-          type="text"
-          placeholder="חיפוש לפי שם או תאריך..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="border border-[#CBBBAA] rounded-full px-5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#A89582] bg-white/60 min-w-[200px] transition-all"
-        />
-        <button onClick={() => setDateSort(s => s === 'desc' ? 'asc' : 'desc')}
-          className="border border-[#CBBBAA] text-[#A89582] px-4 py-2.5 rounded-full text-sm font-medium hover:bg-[#E8DED2] transition-colors">
-          {dateSort === 'desc' ? 'חדש → ישן' : 'ישן → חדש'}
-        </button>
-        <button onClick={() => setShowAddForm(!showAddForm)}
-          className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-5 py-2.5 rounded-full text-sm font-medium hover:shadow-md transition-all">
-          ➕ הוסף
-        </button>
-        <button onClick={() => navigate(-1)}
-          className="border border-[#CBBBAA] text-[#3A3A3A] px-4 py-2.5 rounded-full text-sm font-medium hover:bg-[#E8DED2] transition-colors">
-          ← חזרה
-        </button>
+      {/* כותרת + breadcrumb */}
+      <div className="flex items-center gap-2 mb-1 text-sm text-[#A89582]/70">
+        <button onClick={() => navigate('/documents')} className="hover:text-[#A89582] transition-colors">מסמכים</button>
+        <span>/</span>
+        {activeSubFolder ? (
+          <>
+            <button onClick={() => setActiveSubFolder(null)} className="hover:text-[#A89582] transition-colors">{catDecoded}</button>
+            <span>/</span>
+            <span className="text-[#3A3A3A] font-medium">{activeSubFolder === '__none__' ? 'כללי' : activeSubFolder}</span>
+          </>
+        ) : (
+          <span className="text-[#3A3A3A] font-medium">{catDecoded}</span>
+        )}
       </div>
 
-      {/* פילטר תת-תיקיות */}
-      {subFolders.length > 0 && (
-        <div className="flex gap-2 flex-wrap justify-center mb-5">
-          <button
-            onClick={() => setActiveSubFolder(null)}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-              !activeSubFolder ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'
-            }`}
-          >
-            הכל
+      <h2 className="text-2xl font-bold text-[#3A3A3A] mb-1">
+        {activeSubFolder === '__none__' ? 'כללי' : activeSubFolder || catDecoded}
+      </h2>
+      <p className="text-sm text-[#A89582] mb-5">{visibleDocs.length} מסמכים</p>
+
+      {/* כפתורים */}
+      <div className="flex gap-3 mb-6 flex-wrap justify-center">
+        <button onClick={() => setShowAddForm(!showAddForm)}
+          className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-5 py-2.5 rounded-full text-sm font-medium hover:shadow-md transition-all">
+          ➕ הוסף מסמך
+        </button>
+        {activeSubFolder ? (
+          <button onClick={() => setActiveSubFolder(null)}
+            className="border border-[#CBBBAA] text-[#3A3A3A] px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#E8DED2] transition-colors">
+            ← חזרה לתיקיות
           </button>
-          {subFolders.map(sf => (
-            <button
-              key={sf}
-              onClick={() => setActiveSubFolder(sf === activeSubFolder ? null : sf)}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                activeSubFolder === sf ? 'bg-[#A89582] text-white' : 'border border-[#CBBBAA] text-[#3A3A3A] hover:bg-[#E8DED2]'
-              }`}
-            >
-              {sf}
-            </button>
-          ))}
-        </div>
-      )}
+        ) : (
+          <button onClick={() => navigate(-1)}
+            className="border border-[#CBBBAA] text-[#3A3A3A] px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#E8DED2] transition-colors">
+            ← חזרה
+          </button>
+        )}
+      </div>
 
       {/* טופס הוספה */}
       {showAddForm && (
@@ -282,93 +255,109 @@ function CategoryPage() {
             className="border-2 border-dashed border-[#CBBBAA] rounded-2xl p-6 text-center cursor-pointer mb-4 text-[#A89582] bg-[#CBBBAA]/10 hover:bg-[#CBBBAA]/20 transition-colors"
           >
             {uploading ? '⏳ מעלה קובץ...' : newDoc.fileUrl ? '✅ הקובץ הועלה!' : '📁 גרור קובץ לכאן או לחץ לבחירה'}
-            <input id="catFileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-              onChange={handleFileChange} className="hidden" />
+            <input id="catFileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onChange={handleFileChange} className="hidden" />
           </div>
 
           <input placeholder="שם המסמך" value={newDoc.name}
             onChange={(e) => setNewDoc({ ...newDoc, name: e.target.value })} className={inputClass} />
 
-          {/* בחירת תת-תיקייה */}
           <div className="mb-3">
             {subFolders.length > 0 && !showNewSubFolder && (
-              <select
-                value={newDoc.subFolder}
-                onChange={(e) => setNewDoc({ ...newDoc, subFolder: e.target.value })}
-                className={inputClass + ' mb-1'}
-              >
+              <select value={newDoc.subFolder} onChange={(e) => setNewDoc({ ...newDoc, subFolder: e.target.value })} className={inputClass + ' mb-1'}>
                 <option value="">סוג בדיקה (אופציונלי)</option>
                 {subFolders.map(sf => <option key={sf} value={sf}>{sf}</option>)}
               </select>
             )}
             {showNewSubFolder ? (
               <div className="flex gap-2 items-center">
-                <input
-                  autoFocus
-                  placeholder="סוג בדיקה חדש (למשל: MRI)"
-                  value={newSubFolder}
-                  onChange={(e) => setNewSubFolder(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && newSubFolder.trim()) {
-                      setNewDoc(prev => ({ ...prev, subFolder: newSubFolder.trim() }))
-                      setShowNewSubFolder(false)
-                    }
-                  }}
-                  className="flex-1 border border-[#CBBBAA] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#A89582] bg-white/60"
-                />
-                <button
-                  onClick={() => { if (newSubFolder.trim()) { setNewDoc(prev => ({ ...prev, subFolder: newSubFolder.trim() })); setShowNewSubFolder(false) } }}
-                  className="bg-[#A89582] text-white px-3 py-2 rounded-xl text-sm hover:bg-[#8f7d6d] transition-colors"
-                >אישור</button>
+                <input autoFocus placeholder="סוג בדיקה חדש (למשל: MRI)"
+                  value={newSubFolder} onChange={(e) => setNewSubFolder(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && newSubFolder.trim()) { setNewDoc(p => ({ ...p, subFolder: newSubFolder.trim() })); setShowNewSubFolder(false) } }}
+                  className="flex-1 border border-[#CBBBAA] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#A89582] bg-white/60" />
+                <button onClick={() => { if (newSubFolder.trim()) { setNewDoc(p => ({ ...p, subFolder: newSubFolder.trim() })); setShowNewSubFolder(false) } }}
+                  className="bg-[#A89582] text-white px-3 py-2 rounded-xl text-sm hover:bg-[#8f7d6d] transition-colors">אישור</button>
                 <button onClick={() => setShowNewSubFolder(false)} className="text-[#A89582]/60 text-sm px-2 hover:text-[#A89582]">ביטול</button>
               </div>
             ) : (
-              <button onClick={() => setShowNewSubFolder(true)} className="text-xs text-[#A89582] hover:underline">
-                + הוסף סוג בדיקה חדש
-              </button>
+              <button onClick={() => setShowNewSubFolder(true)} className="text-xs text-[#A89582] hover:underline">+ הוסף סוג בדיקה חדש</button>
             )}
             {newDoc.subFolder && !showNewSubFolder && (
               <p className="text-xs text-[#A89582] mt-1">נבחר: <strong>{newDoc.subFolder}</strong></p>
             )}
           </div>
 
-          <input type="date" value={newDoc.date}
-            onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })} className={inputClass} />
-          <input placeholder="הערות (אופציונלי)" value={newDoc.notes}
-            onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass} />
+          <input type="date" value={newDoc.date} onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })} className={inputClass} />
+          <input placeholder="הערות (אופציונלי)" value={newDoc.notes} onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass} />
 
           <div className="flex gap-3 justify-center mt-2">
             <button onClick={handleAdd} disabled={uploading}
-              className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-7 py-2.5 rounded-full text-sm font-semibold hover:shadow-md transition-all disabled:opacity-50">
-              שמור
-            </button>
-            <button onClick={() => { setShowAddForm(false); setShowNewSubFolder(false); setNewSubFolder('') }}
-              className="border border-[#CBBBAA] text-[#3A3A3A] px-7 py-2.5 rounded-full text-sm font-semibold hover:bg-[#E8DED2] transition-colors">
-              ביטול
-            </button>
+              className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-7 py-2.5 rounded-full text-sm font-semibold hover:shadow-md transition-all disabled:opacity-50">שמור</button>
+            <button onClick={() => { setShowAddForm(false); setShowNewSubFolder(false); setNewSubFolder(''); setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '' }) }}
+              className="border border-[#CBBBAA] text-[#3A3A3A] px-7 py-2.5 rounded-full text-sm font-semibold hover:bg-[#E8DED2] transition-colors">ביטול</button>
           </div>
         </div>
       )}
 
-      {/* רשימת מסמכים */}
-      {filteredDocs.length === 0 ? (
-        <div className="bg-white/75 border border-[#CBBBAA] rounded-[30px] shadow-md p-10 text-center">
-          <p className="text-4xl mb-3">📭</p>
-          <p className="text-[#A89582] font-medium">אין מסמכים בקטגוריה זו</p>
+      {/* תצוגת תת-תיקיות (רמה 2) */}
+      {!activeSubFolder && hasSubFolders ? (
+        <div className="w-full max-w-3xl">
+          <div className="flex gap-6 flex-wrap justify-center">
+            {subFolders.map(sf => {
+              const count = documents.filter(d => d.subFolder === sf).length
+              const latest = documents.filter(d => d.subFolder === sf).sort((a,b) => new Date(b.date||0)-new Date(a.date||0))[0]
+              return (
+                <div key={sf}
+                  onClick={() => setActiveSubFolder(sf)}
+                  className="w-[170px] h-[170px] rounded-full bg-white/75 border border-[#CBBBAA] shadow-md flex flex-col items-center justify-center text-center p-5 cursor-pointer hover:bg-[#E8DED2] hover:scale-105 transition-all"
+                >
+                  <span className="text-2xl mb-2">📂</span>
+                  <p className="text-sm font-bold text-[#3A3A3A] mb-1">{sf}</p>
+                  <p className="text-xs text-[#A89582]">{count} מסמכים</p>
+                  {latest && <p className="text-[10px] text-[#3A3A3A]/40 mt-1">{latest.date}</p>}
+                </div>
+              )
+            })}
+            {docsWithoutSub.length > 0 && (
+              <div
+                onClick={() => setActiveSubFolder('__none__')}
+                className="w-[170px] h-[170px] rounded-full bg-white/75 border border-[#CBBBAA] shadow-md flex flex-col items-center justify-center text-center p-5 cursor-pointer hover:bg-[#E8DED2] hover:scale-105 transition-all"
+              >
+                <span className="text-2xl mb-2">📄</span>
+                <p className="text-sm font-bold text-[#3A3A3A] mb-1">כללי</p>
+                <p className="text-xs text-[#A89582]">{docsWithoutSub.length} מסמכים</p>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="flex gap-5 flex-wrap justify-center">
-          {filteredDocs.map(doc => (
-            <div key={doc.id}
-              onClick={() => { setSelectedDoc(doc); setShowAnalysis(false) }}
-              className="w-[160px] h-[160px] rounded-full bg-white/75 border border-[#CBBBAA] shadow-md flex flex-col items-center justify-center text-center p-4 cursor-pointer hover:bg-[#E8DED2] hover:scale-105 transition-all"
-            >
-              <span className="text-xl mb-1">📄</span>
-              <p className="text-xs font-semibold text-[#3A3A3A] leading-tight mb-1 line-clamp-2">{doc.name}</p>
-              {doc.subFolder && <p className="text-[10px] text-[#A89582] mb-0.5">{doc.subFolder}</p>}
-              <p className="text-[10px] text-[#3A3A3A]/50">{doc.date}</p>
+        /* תצוגת מסמכים ממוינים לפי תאריך (רמה 3) */
+        <div className="w-full max-w-2xl">
+          {visibleDocs.length === 0 ? (
+            <div className="bg-white/75 border border-[#CBBBAA] rounded-[30px] shadow-md p-10 text-center">
+              <p className="text-4xl mb-3">📭</p>
+              <p className="text-[#A89582] font-medium">אין מסמכים</p>
             </div>
-          ))}
+          ) : (
+            <div className="flex flex-col gap-3">
+              {visibleDocs.map(doc => (
+                <div key={doc.id}
+                  onClick={() => { setSelectedDoc(doc); setShowAnalysis(false) }}
+                  className="flex items-center gap-4 bg-white/80 border border-[#CBBBAA] rounded-2xl px-5 py-4 cursor-pointer hover:bg-[#E8DED2] hover:shadow-sm transition-all"
+                >
+                  <div className="w-10 h-10 rounded-full bg-[#CBBBAA]/30 flex items-center justify-center flex-shrink-0">
+                    <span className="text-lg">📄</span>
+                  </div>
+                  <div className="flex-1 text-right">
+                    <p className="text-sm font-semibold text-[#3A3A3A]">{doc.name}</p>
+                    {doc.notes && <p className="text-xs text-[#3A3A3A]/50 mt-0.5 line-clamp-1">{doc.notes}</p>}
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-xs font-medium text-[#A89582]">{doc.date}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -378,37 +367,23 @@ function CategoryPage() {
           <h3 className="text-base font-bold text-[#A89582] mb-4">משימות לביצוע</h3>
           <div className="flex flex-col gap-2">
             {tasks.map(task => (
-              <div
-                key={task.id}
+              <div key={task.id}
                 className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors ${
                   task.completed ? 'bg-gray-50 opacity-60' : task.urgent ? 'bg-red-50 border border-red-100' : 'bg-[#CBBBAA]/10'
                 }`}
               >
-                <button
-                  onClick={() => handleToggleTask(task)}
+                <button onClick={() => handleToggleTask(task)}
                   className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
                     task.completed ? 'bg-[#A89582] border-[#A89582] text-white' : 'border-[#CBBBAA] hover:border-[#A89582]'
-                  }`}
-                >
+                  }`}>
                   {task.completed && <span className="text-xs">✓</span>}
                 </button>
                 <div className="flex-1 text-right">
-                  <p className={`text-sm ${task.completed ? 'line-through text-gray-400' : 'text-[#3A3A3A]'}`}>
-                    {task.text}
-                  </p>
-                  {task.documentName && (
-                    <p className="text-xs text-[#A89582]/70 mt-0.5">מתוך: {task.documentName}</p>
-                  )}
+                  <p className={`text-sm ${task.completed ? 'line-through text-gray-400' : 'text-[#3A3A3A]'}`}>{task.text}</p>
+                  {task.documentName && <p className="text-xs text-[#A89582]/70 mt-0.5">מתוך: {task.documentName}</p>}
                 </div>
-                {task.urgent && !task.completed && (
-                  <span className="text-xs text-red-400 font-medium flex-shrink-0">דחוף</span>
-                )}
-                <button
-                  onClick={() => handleDeleteTask(task.id)}
-                  className="text-gray-300 hover:text-red-400 transition-colors text-sm flex-shrink-0"
-                >
-                  ✕
-                </button>
+                {task.urgent && !task.completed && <span className="text-xs text-red-400 font-medium flex-shrink-0">דחוף</span>}
+                <button onClick={() => handleDeleteTask(task.id)} className="text-gray-300 hover:text-red-400 transition-colors text-sm flex-shrink-0">✕</button>
               </div>
             ))}
           </div>
