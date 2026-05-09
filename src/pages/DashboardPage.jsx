@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { logout } from '../services/authService'
 import { getDocuments } from '../services/documentService'
+import { getTasks, toggleTask, deleteTask } from '../services/tasksService'
 import Navbar from '../components/Navbar'
 
 function DashboardPage() {
@@ -10,21 +10,33 @@ function DashboardPage() {
   const navigate = useNavigate()
   const [documents, setDocuments] = useState([])
   const [loading, setLoading] = useState(true)
+  const [tasks, setTasks] = useState([])
 
   const today = new Date().toLocaleDateString('he-IL', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   })
 
   useEffect(() => {
-    const fetchDocuments = async () => {
+    const fetchAll = async () => {
       if (user) {
-        const docs = await getDocuments(user.uid)
+        const [docs, taskList] = await Promise.all([getDocuments(user.uid), getTasks(user.uid)])
         setDocuments(docs)
+        setTasks(taskList.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)))
         setLoading(false)
       }
     }
-    fetchDocuments()
+    fetchAll()
   }, [user])
+
+  const handleToggleTask = async (task) => {
+    await toggleTask(task.id, !task.completed)
+    setTasks(prev => prev.map(t => t.id === task.id ? { ...t, completed: !t.completed } : t))
+  }
+
+  const handleDeleteTask = async (taskId) => {
+    await deleteTask(taskId)
+    setTasks(prev => prev.filter(t => t.id !== taskId))
+  }
 
   const recentDocs = [...documents]
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -42,50 +54,45 @@ function DashboardPage() {
       <p className="text-[#3A3A3A]/60 text-sm mb-6">{today}</p>
 
       {/* ברכה */}
-      <div className="w-full max-w-xl bg-white/75 border border-[#CBBBAA] rounded-[35px] px-10 py-8 shadow-md text-center mb-8">
-        <h2 className="text-2xl font-bold text-[#A89582] mb-1">
-          שלום, {userProfile?.firstName || 'משתמש'} 👋
+      <div className="w-full max-w-3xl mb-6 text-right">
+        <h2 className="text-2xl font-bold text-[#3A3A3A]">
+          שלום, <span className="text-[#A89582]">{userProfile?.firstName || 'משתמש'}</span>
         </h2>
-        <p className="text-gray-500 text-sm">ברוכה הבאה לאזור האישי שלך</p>
+        <p className="text-sm text-[#A89582]/70 mt-0.5">ברוכה הבאה לאזור האישי שלך</p>
       </div>
 
-      {/* כרטיסי סטטיסטיקה */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-3xl mb-8">
-
-        <div className="bg-white/75 border border-[#CBBBAA] rounded-[25px] p-5 text-center shadow-sm">
-          <div className="text-3xl mb-2">📋</div>
-          <div className="text-3xl font-bold text-[#A89582]">
-            {loading ? '...' : documents.length}
+      {/* סטטיסטיקות */}
+      <div className="grid grid-cols-2 gap-4 w-full max-w-3xl mb-4">
+        <div className="bg-white/80 border-r-4 border-[#A89582] rounded-2xl px-5 py-4 shadow-sm flex items-center gap-4">
+          <div className="flex-1 text-right">
+            <div className="text-2xl font-bold text-[#3A3A3A]">{loading ? '—' : documents.length}</div>
+            <div className="text-xs text-[#A89582] mt-0.5 font-medium">מסמכים במערכת</div>
           </div>
-          <div className="text-xs text-gray-500 mt-1">מסמכים במערכת</div>
         </div>
-
-        <div className="bg-white/75 border border-[#CBBBAA] rounded-[25px] p-5 text-center shadow-sm">
-          <div className="text-3xl mb-2">📅</div>
-          <div className="text-base font-bold text-[#A89582] leading-tight">
-            {loading ? '...' : lastUpload}
+        <div className="bg-white/80 border-r-4 border-[#CBBBAA] rounded-2xl px-5 py-4 shadow-sm flex items-center gap-4">
+          <div className="flex-1 text-right">
+            <div className="text-sm font-bold text-[#3A3A3A] leading-snug">{loading ? '—' : lastUpload}</div>
+            <div className="text-xs text-[#A89582] mt-0.5 font-medium">העלאה אחרונה</div>
           </div>
-          <div className="text-xs text-gray-500 mt-1">העלאה אחרונה</div>
         </div>
+      </div>
 
-        <div
+      {/* פעולות מהירות */}
+      <div className="grid grid-cols-2 gap-4 w-full max-w-3xl mb-8">
+        <button
           onClick={() => navigate('/documents')}
-          className="bg-gradient-to-br from-[#A89582] to-[#8f7d6d] rounded-[25px] p-5 text-center shadow-md cursor-pointer hover:scale-105 transition-transform"
+          className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white rounded-2xl px-5 py-4 text-right shadow-sm hover:shadow-md hover:brightness-105 transition-all"
         >
-          <div className="text-3xl mb-2">➕</div>
-          <div className="text-base font-bold text-white">הוסף מסמך</div>
-          <div className="text-xs text-white/80 mt-1">בדיקה, מרשם, סיכום</div>
-        </div>
-
-        <div
+          <div className="text-sm font-semibold">הוסף מסמך</div>
+          <div className="text-xs text-white/70 mt-0.5">בדיקה, מרשם, סיכום</div>
+        </button>
+        <button
           onClick={() => navigate('/doctors')}
-          className="bg-white/75 border border-[#CBBBAA] rounded-[25px] p-5 text-center shadow-sm cursor-pointer hover:scale-105 transition-transform"
+          className="bg-white/80 border border-[#CBBBAA] text-right rounded-2xl px-5 py-4 shadow-sm hover:shadow-md hover:bg-white transition-all"
         >
-          <div className="text-3xl mb-2">👨‍⚕️</div>
-          <div className="text-base font-bold text-[#A89582]">הרופאים שלי</div>
-          <div className="text-xs text-gray-500 mt-1">אנשי קשר רפואיים</div>
-        </div>
-
+          <div className="text-sm font-semibold text-[#3A3A3A]">הרופאים שלי</div>
+          <div className="text-xs text-[#A89582] mt-0.5">אנשי קשר רפואיים</div>
+        </button>
       </div>
 
       {/* מסמכים אחרונים */}
@@ -139,30 +146,50 @@ function DashboardPage() {
 
       </div>
 
-      {/* ניווט תחתון */}
-      <div className="flex gap-4 flex-wrap justify-center mt-10">
-        {[
-          { icon: '📁', label: 'מסמכים', path: '/documents' },
-          { icon: '👨‍⚕️', label: 'רופאים', path: '/doctors' },
-          { icon: '👤', label: 'פרופיל', path: '/personal' },
-        ].map(item => (
-          <button
-            key={item.path}
-            onClick={() => navigate(item.path)}
-            className="w-[75px] h-[75px] rounded-full bg-[#CBBBAA] hover:bg-[#A89582] hover:text-white text-[#3A3A3A] flex flex-col items-center justify-center text-xs font-medium transition-all hover:scale-110 shadow-sm"
-          >
-            <span className="text-lg">{item.icon}</span>
-            {item.label}
-          </button>
-        ))}
-        <button
-          onClick={logout}
-          className="w-[75px] h-[75px] rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700 flex flex-col items-center justify-center text-xs font-medium transition-all hover:scale-110 shadow-sm"
-        >
-          <span className="text-lg">🚪</span>
-          יציאה
-        </button>
-      </div>
+      {/* משימות */}
+      {tasks.length > 0 && (
+        <div className="w-full max-w-2xl bg-white/75 border border-[#CBBBAA] rounded-[30px] px-7 py-6 shadow-md mt-6">
+          <h3 className="text-lg font-bold text-[#A89582] mb-4">משימות לביצוע</h3>
+          <div className="flex flex-col gap-2">
+            {tasks.map(task => (
+              <div
+                key={task.id}
+                className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors ${
+                  task.completed ? 'bg-gray-50 opacity-60' : task.urgent ? 'bg-red-50 border border-red-100' : 'bg-[#CBBBAA]/10'
+                }`}
+              >
+                <button
+                  onClick={() => handleToggleTask(task)}
+                  className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+                    task.completed
+                      ? 'bg-[#A89582] border-[#A89582] text-white'
+                      : 'border-[#CBBBAA] hover:border-[#A89582]'
+                  }`}
+                >
+                  {task.completed && <span className="text-xs">✓</span>}
+                </button>
+                <div className="flex-1 text-right">
+                  <p className={`text-sm ${task.completed ? 'line-through text-gray-400' : 'text-[#3A3A3A]'}`}>
+                    {task.text}
+                  </p>
+                  {task.documentName && (
+                    <p className="text-xs text-[#A89582]/70 mt-0.5">מתוך: {task.documentName}</p>
+                  )}
+                </div>
+                {task.urgent && !task.completed && (
+                  <span className="text-xs text-red-400 font-medium flex-shrink-0">דחוף</span>
+                )}
+                <button
+                  onClick={() => handleDeleteTask(task.id)}
+                  className="text-gray-300 hover:text-red-400 transition-colors text-sm flex-shrink-0"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       </div>
     </div>

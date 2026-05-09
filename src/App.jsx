@@ -26,23 +26,23 @@ function App() {
         />
         <Route
           path="/dashboard"
-          element={user ? <DashboardPage /> : <Navigate to="/login" />}
+          element={user ? <DashboardPage /> : <Navigate to="/" />}
         />
         <Route
           path="/documents"
-          element={user ? <DocumentsPage /> : <Navigate to="/login" />}
+          element={user ? <DocumentsPage /> : <Navigate to="/" />}
         />
         <Route
           path="/doctors"
-          element={user ? <DoctorsPage /> : <Navigate to="/login" />}
+          element={user ? <DoctorsPage /> : <Navigate to="/" />}
         />
         <Route
           path="/personal"
-          element={user ? <PersonalArea /> : <Navigate to="/login" />}
+          element={user ? <PersonalArea /> : <Navigate to="/" />}
         />
         <Route
           path="/category/:category"
-          element={user ? <CategoryPage /> : <Navigate to="/login" />}
+          element={user ? <CategoryPage /> : <Navigate to="/" />}
         />
       </Routes>
     </BrowserRouter>
