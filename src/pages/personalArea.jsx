@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { FORUM_GROUPS } from '../services/forumService'
 import Navbar from '../components/Navbar'
 
 const Field = ({ label, field, type, profile, editing, onChange }) => (
@@ -27,18 +29,28 @@ const SectionCard = ({ icon, title, children }) => (
 )
 
 function PersonalArea() {
+  const navigate = useNavigate()
   const [profile, setProfile] = useState(() => {
     const saved = localStorage.getItem('personalProfile')
     return saved ? JSON.parse(saved) : {
       firstName: '', lastName: '', birthDate: '', bloodType: '',
       allergies: '', familyDoctor: '', insurance: '', phone: '',
-      emergencyContact: '', chronicConditions: '', medications: '', surgeries: ''
+      emergencyContact: '', chronicConditions: '', medications: '', surgeries: '',
+      communities: []
     }
   })
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState(false)
 
   const handleChange = (field, value) => setProfile(prev => ({ ...prev, [field]: value }))
+
+  const toggleCommunity = (id) => {
+    setProfile(prev => {
+      const current = prev.communities || []
+      const updated = current.includes(id) ? current.filter(c => c !== id) : [...current, id]
+      return { ...prev, communities: updated }
+    })
+  }
 
   const handleSave = () => {
     localStorage.setItem('personalProfile', JSON.stringify(profile))
@@ -111,6 +123,39 @@ function PersonalArea() {
             <Field label="רופא משפחה" field="familyDoctor" profile={profile} editing={editing} onChange={handleChange} />
             <Field label="קופת חולים / ביטוח" field="insurance" profile={profile} editing={editing} onChange={handleChange} />
           </div>
+        </SectionCard>
+
+        <SectionCard icon="💬" title="קהילות רלוונטיות">
+          <p className="text-xs text-[#A89582] mb-4">בחרי את הקהילות שרלוונטיות עבורך — תקבלי גישה רק אליהן בפורום</p>
+          <div className="grid grid-cols-2 gap-3">
+            {FORUM_GROUPS.map(group => {
+              const selected = (profile.communities || []).includes(group.id)
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => editing && toggleCommunity(group.id)}
+                  className={`flex items-center gap-2 px-4 py-3 rounded-2xl border text-sm text-right transition-all ${
+                    selected
+                      ? 'bg-[#A89582]/20 border-[#A89582] text-[#A89582] font-medium'
+                      : 'border-[#CBBBAA] text-[#3A3A3A]/60'
+                  } ${editing ? 'cursor-pointer hover:border-[#A89582]' : 'cursor-default'}`}
+                >
+                  <span>{group.icon}</span>
+                  <span>{group.label}</span>
+                  {selected && <span className="mr-auto text-xs">✓</span>}
+                </button>
+              )
+            })}
+          </div>
+          {(profile.communities || []).length > 0 && (
+            <button
+              onClick={() => navigate('/forum')}
+              className="mt-4 text-sm text-[#A89582] hover:text-[#8f7d6d] underline transition-colors"
+            >
+              עבור לפורום שלי ←
+            </button>
+          )}
         </SectionCard>
 
       </div>

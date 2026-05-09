@@ -8,6 +8,8 @@ import { useAuth } from './context/AuthContext'
 import DoctorsPage from './pages/DoctorsPage'
 import PersonalArea from './pages/personalArea'
 import CategoryPage from './pages/categoryPage'
+import ForumPage from './pages/ForumPage'
+import ForumGroupPage from './pages/ForumGroupPage'
 
 function App() {
   const { user } = useAuth()
@@ -43,6 +45,14 @@ function App() {
         <Route
           path="/category/:category"
           element={user ? <CategoryPage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/forum"
+          element={user ? <ForumPage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/forum/:groupId"
+          element={user ? <ForumGroupPage /> : <Navigate to="/" />}
         />
       </Routes>
     </BrowserRouter>
