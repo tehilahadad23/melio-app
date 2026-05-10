@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { registerWithEmail, loginWithGoogle } from '../services/authService'
+import { registerWithEmail, loginWithGoogle, getGoogleRedirectResult } from '../services/authService'
 import { saveUserProfile } from '../services/userService'
 import { useNavigate } from 'react-router-dom'
 

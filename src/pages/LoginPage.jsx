@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { loginWithEmail, resetPassword, loginWithGoogle } from '../services/authService'
+import { useState, useEffect } from 'react'
+import { loginWithEmail, resetPassword, loginWithGoogle, getGoogleRedirectResult } from '../services/authService'
 import { useNavigate } from 'react-router-dom'
 
 function LoginPage() {
@@ -37,6 +37,10 @@ function LoginPage() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    getGoogleRedirectResult().catch(() => {})
+  }, [])
 
   const handleKeyDown = (e) => { if (e.key === 'Enter') handleLogin() }
 

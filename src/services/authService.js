@@ -1,6 +1,6 @@
 import { getAuth, createUserWithEmailAndPassword,
          signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
-         GoogleAuthProvider, signInWithPopup } from "firebase/auth"
+         GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "firebase/auth"
 import { app } from "../firebase"
 
 const auth = getAuth(app)
@@ -25,6 +25,10 @@ export const resetPassword = async (email) => {
 
 export const loginWithGoogle = async () => {
   const provider = new GoogleAuthProvider()
-  const result = await signInWithPopup(auth, provider)
-  return result.user
+  await signInWithRedirect(auth, provider)
+}
+
+export const getGoogleRedirectResult = async () => {
+  const result = await getRedirectResult(auth)
+  return result?.user || null
 }
