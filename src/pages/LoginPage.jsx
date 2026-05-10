@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { loginWithEmail } from '../services/authService'
+import { loginWithEmail, resetPassword } from '../services/authService'
 import { useNavigate } from 'react-router-dom'
 
 function LoginPage() {
@@ -7,6 +7,7 @@ function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
   const navigate = useNavigate()
 
   const validateEmail = (email) => {
@@ -38,6 +39,17 @@ function LoginPage() {
   }
 
   const handleKeyDown = (e) => { if (e.key === 'Enter') handleLogin() }
+
+  const handleResetPassword = async () => {
+    if (!validateEmail(email)) { setError('אנא הכניסי כתובת אימייל תקינה לשחזור סיסמה'); return }
+    try {
+      await resetPassword(email)
+      setResetSent(true)
+      setError('')
+    } catch {
+      setError('שגיאה בשליחת המייל, בדקי את כתובת האימייל')
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F5F1EC] to-[#E8DED2] flex items-center justify-center px-4" dir="rtl">
@@ -83,6 +95,18 @@ function LoginPage() {
               <p className="text-red-500 text-sm">{error}</p>
             </div>
           )}
+
+          {resetSent && (
+            <div className="bg-green-50 border border-green-200 rounded-2xl px-4 py-3 mb-5">
+              <p className="text-green-600 text-sm">✅ מייל לשחזור סיסמה נשלח! בדקי את תיבת הדואר שלך.</p>
+            </div>
+          )}
+
+          <div className="text-left mb-2">
+            <button onClick={handleResetPassword} className="text-xs text-[#A89582] hover:underline">
+              שכחתי סיסמה
+            </button>
+          </div>
 
           <button
             onClick={handleLogin}
