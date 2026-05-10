@@ -340,7 +340,7 @@ function DocumentsPage() {
         {docTypes.map(type => (
           <div
             key={type}
-            onClick={() => navigate('/category/' + encodeURIComponent(type))}
+            onClick={() => navigate('/category/' + encodeURIComponent(type) + (activeMember ? '?member=' + activeMember : ''))}
             className="w-[190px] h-[190px] rounded-full bg-white/75 border border-[#CBBBAA] shadow-md flex flex-col items-center justify-center text-center p-5 cursor-pointer hover:bg-[#E8DED2] hover:scale-105 transition-all"
           >
             <span className="text-3xl mb-1">{TYPE_ICONS[type] || '📂'}</span>

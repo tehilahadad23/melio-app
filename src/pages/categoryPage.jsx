@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getDocuments, deleteDocument, addDocument, uploadFile } from '../services/documentService'
 import { getDoctors } from '../services/doctorService'
@@ -26,13 +26,19 @@ function CategoryPage() {
   const [tasks, setTasks] = useState([])
 
   const catDecoded = decodeURIComponent(category)
+  const location = useLocation()
+  const activeMember = new URLSearchParams(location.search).get('member')
 
   useEffect(() => {
     const fetchAll = async () => {
       const [docs, docsList, allTasks, membersList] = await Promise.all([
         getDocuments(user.uid), getDoctors(user.uid), getTasks(user.uid), getMembers(user.uid)
       ])
-      const filtered = docs.filter(d => d.type === catDecoded)
+      const filtered = docs.filter(d => {
+        if (d.type !== catDecoded) return false
+        if (!activeMember) return true
+        return d.memberId === activeMember
+      })
       setDocuments(filtered)
       setDoctors(docsList)
       setMembers(membersList)
@@ -211,7 +217,7 @@ function CategoryPage() {
 
       {/* כותרת + breadcrumb */}
       <div className="flex items-center gap-2 mb-1 text-sm text-[#A89582]/70">
-        <button onClick={() => navigate('/documents')} className="hover:text-[#A89582] transition-colors">מסמכים</button>
+        <button onClick={() => navigate('/documents' + (activeMember ? '?member=' + activeMember : ''))} className="hover:text-[#A89582] transition-colors">מסמכים</button>
         <span>/</span>
         {activeSubFolder ? (
           <>
@@ -241,7 +247,7 @@ function CategoryPage() {
             ← חזרה לתיקיות
           </button>
         ) : (
-          <button onClick={() => navigate(-1)}
+          <button onClick={() => navigate('/documents' + (activeMember ? '?member=' + activeMember : ''))}
             className="border border-[#CBBBAA] text-[#3A3A3A] px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#E8DED2] transition-colors">
             ← חזרה
           </button>
