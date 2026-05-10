@@ -27,7 +27,9 @@ function CategoryPage() {
 
   const catDecoded = decodeURIComponent(category)
   const location = useLocation()
-  const activeMember = new URLSearchParams(location.search).get('member')
+  const urlParams = new URLSearchParams(location.search)
+  const activeMember = urlParams.get('member')
+  const activeMemberName = urlParams.get('name') || ''
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -83,6 +85,7 @@ function CategoryPage() {
     if (!newDoc.name || !newDoc.date) { alert('אנא מלאי שם ותאריך'); return }
     const docToSave = { ...newDoc, type: catDecoded }
     if (activeSubFolder && !newDoc.subFolder) docToSave.subFolder = activeSubFolder
+    if (activeMember) { docToSave.memberId = activeMember; docToSave.memberName = activeMemberName }
     await addDocument(user.uid, docToSave)
     const docs = await getDocuments(user.uid)
     setDocuments(docs.filter(d => d.type === catDecoded))
@@ -298,7 +301,12 @@ function CategoryPage() {
           <input type="date" value={newDoc.date} onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })} className={inputClass} />
           <input placeholder="הערות (אופציונלי)" value={newDoc.notes} onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass} />
 
-          {members.length > 0 && (
+          {activeMember ? (
+            <div className="mb-3 flex items-center gap-2 bg-[#A89582]/10 border border-[#A89582]/30 rounded-2xl px-4 py-2.5">
+              <span className="text-sm text-[#A89582]">👤</span>
+              <span className="text-sm text-[#A89582] font-medium">מסמך עבור: <strong>{activeMemberName}</strong></span>
+            </div>
+          ) : members.length > 0 && (
             <div className="mb-3">
               <label className="text-xs text-[#A89582] font-medium block mb-1.5">עבור מי?</label>
               <select

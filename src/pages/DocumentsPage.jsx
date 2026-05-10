@@ -112,11 +112,13 @@ function DocumentsPage() {
   const [doctors, setDoctors] = useState([])
   const [members, setMembers] = useState([])
   const [activeMember, setActiveMember] = useState(null)
+  const [activeMemberName, setActiveMemberName] = useState('')
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     const memberParam = params.get('member')
-    if (memberParam) setActiveMember(memberParam)
+    const nameParam = params.get('name')
+    if (memberParam) { setActiveMember(memberParam); setActiveMemberName(nameParam || '') }
 
     const fetchAll = async () => {
       const [docs, docs2, membersList] = await Promise.all([
@@ -125,6 +127,10 @@ function DocumentsPage() {
       setDocuments(docs)
       setDoctors(docs2)
       setMembers(membersList)
+      if (memberParam) {
+        const found = membersList.find(m => m.id === memberParam)
+        if (found) setActiveMemberName(found.name)
+      }
     }
     fetchAll()
   }, [user])
@@ -162,10 +168,13 @@ function DocumentsPage() {
 
   const handleAdd = async () => {
     if (!newDoc.name || !newDoc.type || !newDoc.date) { alert('אנא מלאי את כל השדות'); return }
-    await addDocument(user.uid, newDoc)
+    const docToSave = activeMember && activeMember !== 'self'
+      ? { ...newDoc, memberId: activeMember, memberName: activeMemberName }
+      : newDoc
+    await addDocument(user.uid, docToSave)
     if (aiResult?.tasks?.length) {
       for (const task of aiResult.tasks) {
-        await addTask(user.uid, { text: task.text, urgent: task.urgent, documentName: newDoc.name })
+        await addTask(user.uid, { text: task.text, urgent: task.urgent, documentName: docToSave.name })
       }
     }
     const docs = await getDocuments(user.uid)
@@ -285,7 +294,12 @@ function DocumentsPage() {
           <input placeholder="הערות (אופציונלי)" value={newDoc.notes}
             onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass + ' mb-3'} />
 
-          {members.length > 0 && (
+          {activeMember && activeMember !== 'self' ? (
+            <div className="mb-4 flex items-center gap-2 bg-[#A89582]/10 border border-[#A89582]/30 rounded-2xl px-4 py-2.5">
+              <span className="text-sm text-[#A89582]">👤</span>
+              <span className="text-sm text-[#A89582] font-medium">מסמך עבור: <strong>{activeMemberName}</strong></span>
+            </div>
+          ) : members.length > 0 && (
             <div className="mb-4">
               <label className="text-xs text-[#A89582] font-medium block mb-1.5">עבור מי?</label>
               <select
