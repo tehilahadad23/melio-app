@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getDocuments, deleteDocument, addDocument, uploadFile } from '../services/documentService'
+import { getDocuments, deleteDocument, addDocument, uploadFile, analyzeDocument } from '../services/documentService'
 import { getDoctors } from '../services/doctorService'
-import { getTasks, toggleTask, deleteTask } from '../services/tasksService'
+import { getTasks, toggleTask, deleteTask, addTask } from '../services/tasksService'
 import { getMembers } from '../services/familyService'
 import Navbar from '../components/Navbar'
 
@@ -15,6 +15,8 @@ function CategoryPage() {
   const [selectedDoc, setSelectedDoc] = useState(null)
   const [showAddForm, setShowAddForm] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [analyzing, setAnalyzing] = useState(false)
+  const [aiResult, setAiResult] = useState(null)
   const [newDoc, setNewDoc] = useState({ name: '', date: '', notes: '', fileUrl: '', subFolder: '', memberId: '', memberName: '' })
   const [doctors, setDoctors] = useState([])
   const [members, setMembers] = useState([])
@@ -76,9 +78,22 @@ function CategoryPage() {
     const file = e.target.files[0]
     if (!file) return
     setUploading(true)
+    setAnalyzing(true)
+    setAiResult(null)
     const url = await uploadFile(file)
-    setNewDoc(prev => ({ ...prev, fileUrl: url, name: file.name }))
+    const analysis = await analyzeDocument(file)
+    setAiResult(analysis)
+    setNewDoc(prev => ({
+      ...prev,
+      fileUrl: url,
+      name: analysis.name || file.name,
+      date: analysis.date || '',
+      notes: analysis.summary || '',
+      analysis: analysis.analysis || '',
+      subFolder: analysis.subFolder || prev.subFolder || '',
+    }))
     setUploading(false)
+    setAnalyzing(false)
   }
 
   const handleAdd = async () => {
@@ -87,9 +102,19 @@ function CategoryPage() {
     if (activeSubFolder && !newDoc.subFolder) docToSave.subFolder = activeSubFolder
     if (activeMember) { docToSave.memberId = activeMember; docToSave.memberName = activeMemberName }
     await addDocument(user.uid, docToSave)
+    if (aiResult?.tasks?.length) {
+      for (const task of aiResult.tasks) {
+        await addTask(user.uid, { text: task.text, urgent: task.urgent, documentName: docToSave.name })
+      }
+    }
     const docs = await getDocuments(user.uid)
-    setDocuments(docs.filter(d => d.type === catDecoded))
+    setDocuments(docs.filter(d => {
+      if (d.type !== catDecoded) return false
+      if (!activeMember) return true
+      return d.memberId === activeMember
+    }))
     setShowAddForm(false)
+    setAiResult(null)
     setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '', memberId: '', memberName: '' })
     setShowNewSubFolder(false)
     setNewSubFolder('')
@@ -266,7 +291,19 @@ function CategoryPage() {
             onClick={() => document.getElementById('catFileInput').click()}
             className="border-2 border-dashed border-[#CBBBAA] rounded-2xl p-6 text-center cursor-pointer mb-4 text-[#A89582] bg-[#CBBBAA]/10 hover:bg-[#CBBBAA]/20 transition-colors"
           >
-            {uploading ? '⏳ מעלה קובץ...' : newDoc.fileUrl ? '✅ הקובץ הועלה!' : '📁 גרור קובץ לכאן או לחץ לבחירה'}
+            {analyzing ? (
+              <div><p className="text-3xl mb-2">🤖</p><p className="font-medium text-[#A89582]">מנתח מסמך עם AI...</p></div>
+            ) : uploading ? (
+              <p className="font-medium text-[#A89582]">⏳ מעלה קובץ...</p>
+            ) : aiResult ? (
+              <div className="text-right">
+                <p className="text-green-600 font-medium mb-1">✅ הקובץ הועלה ונותח!</p>
+                <p className="text-sm text-[#3A3A3A] font-medium">📁 {aiResult.category || catDecoded}</p>
+                {aiResult.summary && <p className="text-sm text-[#3A3A3A]/60 mt-1">{aiResult.summary}</p>}
+              </div>
+            ) : (
+              <div><p className="text-3xl mb-2">📁</p><p className="text-sm">גרור קובץ לכאן או לחץ לבחירה</p></div>
+            )}
             <input id="catFileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onChange={handleFileChange} className="hidden" />
           </div>
 
@@ -324,9 +361,9 @@ function CategoryPage() {
           )}
 
           <div className="flex gap-3 justify-center mt-2">
-            <button onClick={handleAdd} disabled={uploading}
+            <button onClick={handleAdd} disabled={uploading || analyzing}
               className="bg-gradient-to-r from-[#A89582] to-[#8f7d6d] text-white px-7 py-2.5 rounded-full text-sm font-semibold hover:shadow-md transition-all disabled:opacity-50">שמור</button>
-            <button onClick={() => { setShowAddForm(false); setShowNewSubFolder(false); setNewSubFolder(''); setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '', memberId: '', memberName: '' }) }}
+            <button onClick={() => { setShowAddForm(false); setShowNewSubFolder(false); setNewSubFolder(''); setAiResult(null); setNewDoc({ name: '', date: '', notes: '', fileUrl: '', subFolder: activeSubFolder || '', memberId: '', memberName: '' }) }}
               className="border border-[#CBBBAA] text-[#3A3A3A] px-7 py-2.5 rounded-full text-sm font-semibold hover:bg-[#E8DED2] transition-colors">ביטול</button>
           </div>
         </div>
