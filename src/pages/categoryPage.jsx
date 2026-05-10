@@ -41,6 +41,7 @@ function CategoryPage() {
       const filtered = docs.filter(d => {
         if (d.type !== catDecoded) return false
         if (!activeMember) return true
+        if (activeMember === 'self') return !d.memberId
         return d.memberId === activeMember
       })
       setDocuments(filtered)
@@ -111,6 +112,7 @@ function CategoryPage() {
     setDocuments(docs.filter(d => {
       if (d.type !== catDecoded) return false
       if (!activeMember) return true
+      if (activeMember === 'self') return !d.memberId
       return d.memberId === activeMember
     }))
     setShowAddForm(false)
@@ -338,12 +340,12 @@ function CategoryPage() {
           <input type="date" value={newDoc.date} onChange={(e) => setNewDoc({ ...newDoc, date: e.target.value })} className={inputClass} />
           <input placeholder="הערות (אופציונלי)" value={newDoc.notes} onChange={(e) => setNewDoc({ ...newDoc, notes: e.target.value })} className={inputClass} />
 
-          {activeMember ? (
+          {activeMember && activeMember !== 'self' ? (
             <div className="mb-3 flex items-center gap-2 bg-[#A89582]/10 border border-[#A89582]/30 rounded-2xl px-4 py-2.5">
               <span className="text-sm text-[#A89582]">👤</span>
               <span className="text-sm text-[#A89582] font-medium">מסמך עבור: <strong>{activeMemberName}</strong></span>
             </div>
-          ) : members.length > 0 && (
+          ) : members.length > 0 && activeMember !== 'self' && (
             <div className="mb-3">
               <label className="text-xs text-[#A89582] font-medium block mb-1.5">עבור מי?</label>
               <select
