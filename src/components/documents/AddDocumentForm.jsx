@@ -58,10 +58,11 @@ export default function AddDocumentForm({ docTypes, members, activeMember, activ
       <div
         onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]) }}
-        onClick={() => document.getElementById('docFileInput').click()}
-        className="border-2 border-dashed border-[#CBBBAA] rounded-2xl p-6 text-center cursor-pointer mb-4 text-[#A89582] bg-[#CBBBAA]/10 hover:bg-[#CBBBAA]/20 transition-colors"
+        className="border-2 border-dashed border-[#CBBBAA] rounded-2xl p-6 text-center mb-4 text-[#A89582] bg-[#CBBBAA]/10"
       >
         <input id="docFileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+          onChange={e => handleFile(e.target.files[0])} className="hidden" />
+        <input id="docCameraInput" type="file" accept="image/*" capture="environment"
           onChange={e => handleFile(e.target.files[0])} className="hidden" />
         {analyzing ? (
           <div><p className="text-3xl mb-2">🤖</p><p className="font-medium">מנתח מסמך עם AI...</p></div>
@@ -74,7 +75,22 @@ export default function AddDocumentForm({ docTypes, members, activeMember, activ
             {aiResult.summary && <p className="text-sm text-[#3A3A3A]/60 mt-1">{aiResult.summary}</p>}
           </div>
         ) : (
-          <div><p className="text-3xl mb-2">📁</p><p className="text-sm">גרור קובץ לכאן או לחץ לבחירה</p></div>
+          <div>
+            <p className="text-3xl mb-2">📁</p>
+            <p className="text-sm mb-4">גרור קובץ לכאן</p>
+            <div className="flex gap-3 justify-center">
+              <button type="button"
+                onClick={() => document.getElementById('docFileInput').click()}
+                className="flex items-center gap-2 bg-[#A89582] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#8f7d6d] transition-colors">
+                📂 בחר קובץ
+              </button>
+              <button type="button"
+                onClick={() => document.getElementById('docCameraInput').click()}
+                className="flex items-center gap-2 border border-[#A89582] text-[#A89582] px-4 py-2 rounded-full text-sm font-medium hover:bg-[#A89582]/10 transition-colors">
+                📷 מצלמה
+              </button>
+            </div>
+          </div>
         )}
       </div>
 

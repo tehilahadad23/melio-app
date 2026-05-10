@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { icon: '👨‍⚕️', label: 'רופאים', path: '/doctors' },
   { icon: '👤', label: 'האזור האישי', path: '/personal' },
   { icon: '💬', label: 'קהילה', path: '/forum' },
+  { icon: '📊', label: 'מעקב בריאות', path: '/health' },
 ]
 
 export default function Navbar() {

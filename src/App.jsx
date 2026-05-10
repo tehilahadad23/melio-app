@@ -12,6 +12,7 @@ import ForumPage from './pages/ForumPage'
 import ForumGroupPage from './pages/ForumGroupPage'
 import TimelinePage from './pages/TimelinePage'
 import FamilyPage from './pages/FamilyPage'
+import HealthPage from './pages/HealthPage'
 
 function App() {
   const { user } = useAuth()
@@ -63,6 +64,10 @@ function App() {
         <Route
           path="/family"
           element={user ? <FamilyPage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/health"
+          element={user ? <HealthPage /> : <Navigate to="/" />}
         />
       </Routes>
     </BrowserRouter>

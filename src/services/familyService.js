@@ -1,4 +1,4 @@
-import { collection, addDoc, getDocs, deleteDoc, updateDoc, doc, query, where } from "firebase/firestore"
+import { collection, addDoc, getDocs, deleteDoc, doc, query, where } from "firebase/firestore"
 import { db } from "../firebase"
 
 export const RELATIONS = ['בן/בת זוג', 'בן', 'בת', 'אב', 'אם', 'אח', 'אחות', 'סבא', 'סבתא', 'אחר']
@@ -14,10 +14,6 @@ export const getMembers = async (userId) => {
   const q = query(collection(db, "familyMembers"), where("userId", "==", userId))
   const snap = await getDocs(q)
   return snap.docs.map(d => ({ id: d.id, ...d.data() }))
-}
-
-export const updateMember = async (memberId, data) => {
-  await updateDoc(doc(db, "familyMembers", memberId), data)
 }
 
 export const deleteMember = async (memberId) => {

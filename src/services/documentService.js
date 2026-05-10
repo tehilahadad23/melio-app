@@ -47,28 +47,12 @@ export const analyzeDocument = async (file) => {
         body: JSON.stringify({
           contents: [{
             parts: [
-              {
-                inline_data: {
-                  mime_type: file.type,
-                  data: base64
-                }
-              },
-              {
-                text: `אתה עוזר רפואי שמסייע למטופלים להבין את המסמכים שלהם.
-נתח את המסמך הרפואי והחזר תשובה בפורמט JSON בלבד, ללא טקסט נוסף:
-{
-  "category": "קטגוריה אחת מתוך: בדיקות דם, דימות, תרופות, סיכומי ביקורים, הפניות, אחר",
-  "subFolder": "תיקיית משנה ספציפית (למשל: MRI, CT, אולטרסאונד, בדיקת דם כללית, המטולוגיה)",
-  "name": "שם קצר ותיאורי למסמך בעברית - 2-4 מילים (דוגמאות: הפניה - בדיקת דם, בדיקת MRI ברך, סיכום ביקור - קרדיולוג, מרשם אמוקסיצילין, תוצאות ספירת דם)",
-  "summary": "סיכום של 2-3 משפטים בעברית פשוטה ומובנת לאדם שאינו רופא - מה הבדיקה, מה הממצאים העיקריים",
-  "analysis": "ניתוח מפורט בעברית: ממצאים מרכזיים, ערכים חריגים אם יש, משמעות הבדיקה, המלצות הרופא - 4-8 משפטים",
-  "date": "תאריך המסמך בפורמט YYYY-MM-DD אם מופיע, אחרת תאריך היום",
-  "tasks": [
-    { "text": "תיאור פעולה נדרשת בעברית (לדוגמה: לקבוע תור לבדיקת המשך, לחזור לרופא עם תוצאות)", "urgent": false }
-  ]
-}
-אם אין משימות/פעולות נדרשות — החזר tasks כמערך ריק [].`
-              }
+              { inline_data: { mime_type: file.type, data: base64 } },
+              { text: `אתה עוזר רפואי. נתח את המסמך והחזר JSON בלבד ללא טקסט נוסף.
+אם המסמך אינו רפואי (לא בדיקה, מרשם, סיכום רופא, הפניה וכו') — החזר category "אחר" וכתוב בsummary "מסמך זה אינו מסמך רפואי".
+אחרת נתח אותו רפואית.
+{"category":"בדיקות דם/דימות/תרופות/סיכומי ביקורים/הפניות/אחר","subFolder":"תיקיית משנה ספציפית","name":"שם קצר 2-4 מילים בעברית","summary":"סיכום 2-3 משפטים בעברית","analysis":"ניתוח מפורט 4-8 משפטים בעברית","date":"YYYY-MM-DD אם מופיע אחרת תאריך היום","tasks":[{"text":"פעולה נדרשת","urgent":false}]}
+אם אין משימות החזר tasks כמערך ריק.` }
             ]
           }]
         })
@@ -76,16 +60,8 @@ export const analyzeDocument = async (file) => {
     )
 
     const data = await response.json()
-    console.log('Gemini response:', data)
-
-    if (!data.candidates || data.candidates.length === 0) {
-      console.error('Gemini blocked or empty:', data)
-      throw new Error('No candidates')
-    }
-
+    if (!data.candidates?.length) throw new Error('No candidates')
     const text = data.candidates[0].content.parts[0].text
-    console.log('Gemini text:', text)
-
     const jsonMatch = text.match(/\{[\s\S]*\}/)
     if (!jsonMatch) throw new Error('No JSON in response')
     return JSON.parse(jsonMatch[0])
