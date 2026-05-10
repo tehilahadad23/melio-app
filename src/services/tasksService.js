@@ -2,14 +2,16 @@ import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } 
 import { db } from "../firebase"
 
 export const addTask = async (userId, task) => {
-  await addDoc(collection(db, "tasks"), {
+  const ref = await addDoc(collection(db, "tasks"), {
     text: task.text,
     urgent: task.urgent || false,
     documentName: task.documentName || '',
+    documentId: task.documentId || '',
     userId,
     completed: false,
     createdAt: new Date().toISOString()
   })
+  return ref.id
 }
 
 export const getTasks = async (userId) => {

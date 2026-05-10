@@ -78,11 +78,12 @@ export const analyzeDocument = async (file) => {
 }
 
 export const addDocument = async (userId, documentData) => {
-  await addDoc(collection(db, "documents"), {
+  const ref = await addDoc(collection(db, "documents"), {
     ...documentData,
     userId,
     createdAt: new Date().toISOString()
   })
+  return ref.id
 }
 
 export const getDocuments = async (userId) => {

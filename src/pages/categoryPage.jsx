@@ -12,6 +12,14 @@ import SubFolderGrid from '../components/documents/SubFolderGrid'
 import DocList from '../components/documents/DocList'
 import CategoryAddForm from '../components/documents/CategoryAddForm'
 
+const applyFilter = (docs, catDecoded, activeMember) =>
+  docs.filter(d => {
+    if (d.type !== catDecoded) return false
+    if (!activeMember) return true
+    if (activeMember === 'self') return !d.memberId
+    return d.memberId === activeMember
+  })
+
 function CategoryPage() {
   const { category } = useParams()
   const { user } = useAuth()
@@ -33,23 +41,25 @@ function CategoryPage() {
 
   useEffect(() => {
     const fetchAll = async () => {
-      const [docs, docsList, allTasks, membersList] = await Promise.all([
-        getDocuments(user.uid), getDoctors(user.uid), getTasks(user.uid), getMembers(user.uid)
-      ])
-      const filtered = docs.filter(d => {
-        if (d.type !== catDecoded) return false
-        if (!activeMember) return true
-        if (activeMember === 'self') return !d.memberId
-        return d.memberId === activeMember
-      })
-      setDocuments(filtered)
-      setDoctors(docsList)
-      setMembers(membersList)
-      const docNames = new Set(filtered.map(d => d.name))
-      setTasks(allTasks.filter(t => docNames.has(t.documentName)))
+      try {
+        const [docs, docsList, allTasks, membersList] = await Promise.all([
+          getDocuments(user.uid), getDoctors(user.uid), getTasks(user.uid), getMembers(user.uid)
+        ])
+        const filtered = applyFilter(docs, catDecoded, activeMember)
+        setDocuments(filtered)
+        setDoctors(docsList)
+        setMembers(membersList)
+        const docIds = new Set(filtered.map(d => d.id))
+        const docNames = new Set(filtered.map(d => d.name))
+        setTasks(allTasks.filter(t =>
+          (t.documentId && docIds.has(t.documentId)) || (!t.documentId && docNames.has(t.documentName))
+        ))
+      } catch (err) {
+        console.error('שגיאה בטעינת נתונים:', err)
+      }
     }
-    fetchAll()
-  }, [user, category])
+    if (user) fetchAll()
+  }, [user, catDecoded, activeMember])
 
   useEffect(() => {
     const handler = (e) => { if (e.key === 'Escape') setSelectedDoc(null) }
@@ -68,16 +78,6 @@ function CategoryPage() {
     })
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
 
-  const reloadDocs = async () => {
-    const docs = await getDocuments(user.uid)
-    setDocuments(docs.filter(d => {
-      if (d.type !== catDecoded) return false
-      if (!activeMember) return true
-      if (activeMember === 'self') return !d.memberId
-      return d.memberId === activeMember
-    }))
-  }
-
   const handleDelete = async (docId) => {
     await deleteDocument(docId)
     setDocuments(prev => prev.filter(d => d.id !== docId))
@@ -85,11 +85,15 @@ function CategoryPage() {
   }
 
   const handleSaveDoc = async (doc, taskList) => {
-    await addDocument(user.uid, doc)
+    const docId = await addDocument(user.uid, doc)
+    const newDoc = { ...doc, id: docId, userId: user.uid, createdAt: new Date().toISOString() }
+    setDocuments(prev => [...prev, newDoc])
+    const newTasks = []
     for (const task of taskList) {
-      await addTask(user.uid, { text: task.text, urgent: task.urgent, documentName: doc.name })
+      const taskId = await addTask(user.uid, { text: task.text, urgent: task.urgent, documentId: docId, documentName: doc.name })
+      newTasks.push({ id: taskId, text: task.text, urgent: task.urgent, documentId: docId, documentName: doc.name, completed: false, createdAt: new Date().toISOString() })
     }
-    await reloadDocs()
+    if (newTasks.length > 0) setTasks(prev => [...prev, ...newTasks])
     setShowAddForm(false)
   }
 
