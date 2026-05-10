@@ -118,8 +118,11 @@ function DocumentsPage() {
     const params = new URLSearchParams(location.search)
     const memberParam = params.get('member')
     const nameParam = params.get('name')
-    if (memberParam) { setActiveMember(memberParam); setActiveMemberName(nameParam || '') }
+    setActiveMember(memberParam || null)
+    setActiveMemberName(nameParam || '')
+  }, [location.search])
 
+  useEffect(() => {
     const fetchAll = async () => {
       const [docs, docs2, membersList] = await Promise.all([
         getDocuments(user.uid), getDoctors(user.uid), getMembers(user.uid)
@@ -127,10 +130,6 @@ function DocumentsPage() {
       setDocuments(docs)
       setDoctors(docs2)
       setMembers(membersList)
-      if (memberParam) {
-        const found = membersList.find(m => m.id === memberParam)
-        if (found) setActiveMemberName(found.name)
-      }
     }
     fetchAll()
   }, [user])

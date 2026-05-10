@@ -43,10 +43,11 @@ function TimelinePage() {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    const memberParam = params.get('member')
-    const nameParam = params.get('name')
-    if (memberParam) { setActiveMember(memberParam); setActiveMemberName(nameParam || '') }
+    setActiveMember(params.get('member') || null)
+    setActiveMemberName(params.get('name') || '')
+  }, [location.search])
 
+  useEffect(() => {
     const fetchAll = async () => {
       const [docs, membersList] = await Promise.all([getDocuments(user.uid), getMembers(user.uid)])
       setDocuments(docs.filter(d => d.date).sort((a, b) => new Date(b.date) - new Date(a.date)))
