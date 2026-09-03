@@ -16,6 +16,8 @@ namespace Melio.API.Controllers
         }
 
         // Temporary: until authentication is added, the user id comes from a query parameter.
+        // Errors are not handled here - exceptions from the service layer
+        // are caught and formatted by ErrorHandlingMiddleware.
 
         // GET: api/documents?userId=1&type=דימות
         [HttpGet]
@@ -30,10 +32,6 @@ namespace Melio.API.Controllers
         public ActionResult<DocumentResponse> GetById(int id, [FromQuery] int userId)
         {
             var document = _service.GetById(id, userId);
-
-            if (document == null)
-                return NotFound();
-
             return Ok(document);
         }
 
@@ -50,10 +48,6 @@ namespace Melio.API.Controllers
         public ActionResult<DocumentResponse> Update(int id, [FromBody] DocumentRequest request, [FromQuery] int userId)
         {
             var updated = _service.Update(id, request, userId);
-
-            if (updated == null)
-                return NotFound();
-
             return Ok(updated);
         }
 
@@ -61,11 +55,7 @@ namespace Melio.API.Controllers
         [HttpDelete("{id}")]
         public ActionResult Delete(int id, [FromQuery] int userId)
         {
-            var deleted = _service.Delete(id, userId);
-
-            if (!deleted)
-                return NotFound();
-
+            _service.Delete(id, userId);
             return NoContent();
         }
     }

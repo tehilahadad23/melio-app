@@ -1,4 +1,5 @@
 ﻿using Melio.BLL.DTOs;
+using Melio.BLL.Exceptions;
 using Melio.DAL.Repositories;
 
 namespace Melio.BLL.Services
@@ -6,6 +7,7 @@ namespace Melio.BLL.Services
     /// <summary>
     /// Business rules for documents: validation and ownership checks.
     /// Receives and returns DTOs - entities never leave this layer.
+    /// Failures are raised as exceptions and handled centrally by middleware.
     /// 
     /// NOTE: AI classification (name, category and summary) currently runs on
     /// the client using Gemini. Planned improvement: move it into this service,
@@ -36,13 +38,14 @@ namespace Melio.BLL.Services
             return documents.Select(DocumentMapper.ToResponse).ToList();
         }
 
-        public DocumentResponse? GetById(int id, int userId)
+        public DocumentResponse GetById(int id, int userId)
         {
             var document = _repository.GetById(id);
 
-            // Not found and "not yours" return the same answer on purpose.
+            // Not found and "not yours" raise the same error on purpose,
+            // so the API never reveals that another user's document exists.
             if (document == null || document.UserId != userId)
-                return null;
+                throw new NotFoundException($"מסמך עם מזהה {id} לא נמצא");
 
             return DocumentMapper.ToResponse(document);
         }
@@ -50,10 +53,10 @@ namespace Melio.BLL.Services
         public DocumentResponse Create(DocumentRequest request, int userId)
         {
             if (string.IsNullOrWhiteSpace(request.Name))
-                throw new ArgumentException("שם המסמך הוא שדה חובה");
+                throw new BadRequestException("שם המסמך הוא שדה חובה");
 
             if (string.IsNullOrWhiteSpace(request.FileUrl))
-                throw new ArgumentException("חסר קובץ למסמך");
+                throw new BadRequestException("חסר קובץ למסמך");
 
             var document = DocumentMapper.ToEntity(request);
 
@@ -69,15 +72,15 @@ namespace Melio.BLL.Services
             return DocumentMapper.ToResponse(created);
         }
 
-        public DocumentResponse? Update(int id, DocumentRequest request, int userId)
+        public DocumentResponse Update(int id, DocumentRequest request, int userId)
         {
             var existing = _repository.GetById(id);
 
             if (existing == null || existing.UserId != userId)
-                return null;
+                throw new NotFoundException($"מסמך עם מזהה {id} לא נמצא");
 
             if (string.IsNullOrWhiteSpace(request.Name))
-                throw new ArgumentException("שם המסמך הוא שדה חובה");
+                throw new BadRequestException("שם המסמך הוא שדה חובה");
 
             var document = DocumentMapper.ToEntity(request);
 
@@ -86,19 +89,24 @@ namespace Melio.BLL.Services
 
             // The id from the URL wins over anything in the body.
             document.Id = id;
+            document.UserId = userId;
 
             var updated = _repository.Update(document);
-            return updated == null ? null : DocumentMapper.ToResponse(updated);
+
+            if (updated == null)
+                throw new NotFoundException($"מסמך עם מזהה {id} לא נמצא");
+
+            return DocumentMapper.ToResponse(updated);
         }
 
-        public bool Delete(int id, int userId)
+        public void Delete(int id, int userId)
         {
             var existing = _repository.GetById(id);
 
             if (existing == null || existing.UserId != userId)
-                return false;
+                throw new NotFoundException($"מסמך עם מזהה {id} לא נמצא");
 
-            return _repository.Delete(id);
+            _repository.Delete(id);
         }
     }
 }

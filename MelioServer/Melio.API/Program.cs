@@ -1,3 +1,4 @@
+using Melio.API.Middlewares;
 using Melio.BLL.Services;
 using Melio.DAL;
 using Melio.DAL.Repositories;
@@ -34,6 +35,11 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+
+// First in the pipeline on purpose: its try/catch wraps everything below,
+// so an exception thrown anywhere still returns a clean JSON response.
+app.UseMiddleware<ErrorHandlingMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

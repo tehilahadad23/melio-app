@@ -6,9 +6,9 @@ namespace Melio.BLL.Services
     {
         List<DocumentResponse> GetAll(int userId);
         List<DocumentResponse> GetByType(int userId, string type);
-        DocumentResponse? GetById(int id, int userId);
+        DocumentResponse GetById(int id, int userId);
         DocumentResponse Create(DocumentRequest request, int userId);
-        DocumentResponse? Update(int id, DocumentRequest request, int userId);
-        bool Delete(int id, int userId);
+        DocumentResponse Update(int id, DocumentRequest request, int userId);
+        void Delete(int id, int userId);
     }
 }
