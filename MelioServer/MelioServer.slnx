@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Melio.API/Melio.API.csproj" />
+  <Project Path="Melio.BLL/Melio.BLL.csproj" />
+  <Project Path="Melio.DAL/Melio.DAL.csproj" />
+</Solution>
