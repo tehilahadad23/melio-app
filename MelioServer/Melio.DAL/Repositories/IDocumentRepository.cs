@@ -4,11 +4,11 @@ namespace Melio.DAL.Repositories
 {
     public interface IDocumentRepository
     {
-        List<Document> GetAllByUser(int userId);
-        List<Document> GetByType(int userId, string type);
-        Document? GetById(int id);
-        Document Add(Document document);
-        Document? Update(Document document);
-        bool Delete(int id);
+        Task<List<Document>> GetAllByUserAsync(int userId);
+        Task<List<Document>> GetByTypeAsync(int userId, string type);
+        Task<Document?> GetByIdAsync(int id);
+        Task<Document> AddAsync(Document document);
+        Task<Document?> UpdateAsync(Document document);
+        Task<bool> DeleteAsync(int id);
     }
 }

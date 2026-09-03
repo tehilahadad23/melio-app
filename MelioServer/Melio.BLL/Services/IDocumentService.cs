@@ -4,11 +4,11 @@ namespace Melio.BLL.Services
 {
     public interface IDocumentService
     {
-        List<DocumentResponse> GetAll(int userId);
-        List<DocumentResponse> GetByType(int userId, string type);
-        DocumentResponse GetById(int id, int userId);
-        DocumentResponse Create(DocumentRequest request, int userId);
-        DocumentResponse Update(int id, DocumentRequest request, int userId);
-        void Delete(int id, int userId);
+        Task<List<DocumentResponse>> GetAllAsync(int userId);
+        Task<List<DocumentResponse>> GetByTypeAsync(int userId, string type);
+        Task<DocumentResponse> GetByIdAsync(int id, int userId);
+        Task<DocumentResponse> CreateAsync(DocumentRequest request, int userId);
+        Task<DocumentResponse> UpdateAsync(int id, DocumentRequest request, int userId);
+        Task DeleteAsync(int id, int userId);
     }
 }

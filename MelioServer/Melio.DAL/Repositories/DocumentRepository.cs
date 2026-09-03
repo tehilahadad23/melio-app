@@ -1,9 +1,12 @@
 ﻿using Melio.DAL.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Melio.DAL.Repositories
 {
     /// <summary>
     /// Data access for documents. Queries only - no business rules.
+    /// All methods are async so the thread is released while the
+    /// database call is in flight, instead of blocking on I/O.
     /// </summary>
     public class DocumentRepository : IDocumentRepository
     {
@@ -14,37 +17,37 @@ namespace Melio.DAL.Repositories
             _context = context;
         }
 
-        public List<Document> GetAllByUser(int userId)
+        public async Task<List<Document>> GetAllByUserAsync(int userId)
         {
-            return _context.Documents
-                           .Where(d => d.UserId == userId)
-                           .OrderByDescending(d => d.CreatedAt)
-                           .ToList();
+            return await _context.Documents
+                                 .Where(d => d.UserId == userId)
+                                 .OrderByDescending(d => d.CreatedAt)
+                                 .ToListAsync();
         }
 
-        public List<Document> GetByType(int userId, string type)
+        public async Task<List<Document>> GetByTypeAsync(int userId, string type)
         {
-            return _context.Documents
-                           .Where(d => d.UserId == userId && d.Type == type)
-                           .OrderByDescending(d => d.CreatedAt)
-                           .ToList();
+            return await _context.Documents
+                                 .Where(d => d.UserId == userId && d.Type == type)
+                                 .OrderByDescending(d => d.CreatedAt)
+                                 .ToListAsync();
         }
 
-        public Document? GetById(int id)
+        public async Task<Document?> GetByIdAsync(int id)
         {
-            return _context.Documents.FirstOrDefault(d => d.Id == id);
+            return await _context.Documents.FirstOrDefaultAsync(d => d.Id == id);
         }
 
-        public Document Add(Document document)
+        public async Task<Document> AddAsync(Document document)
         {
-            _context.Documents.Add(document);
-            _context.SaveChanges();
+            await _context.Documents.AddAsync(document);
+            await _context.SaveChangesAsync();
             return document;
         }
 
-        public Document? Update(Document document)
+        public async Task<Document?> UpdateAsync(Document document)
         {
-            var existing = _context.Documents.FirstOrDefault(d => d.Id == document.Id);
+            var existing = await _context.Documents.FirstOrDefaultAsync(d => d.Id == document.Id);
             if (existing == null)
                 return null;
 
@@ -54,18 +57,18 @@ namespace Melio.DAL.Repositories
             existing.Summary = document.Summary;
             existing.Date = document.Date;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return existing;
         }
 
-        public bool Delete(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
-            var document = _context.Documents.FirstOrDefault(d => d.Id == id);
+            var document = await _context.Documents.FirstOrDefaultAsync(d => d.Id == id);
             if (document == null)
                 return false;
 
             _context.Documents.Remove(document);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return true;
         }
     }

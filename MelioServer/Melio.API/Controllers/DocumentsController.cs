@@ -21,41 +21,41 @@ namespace Melio.API.Controllers
 
         // GET: api/documents?userId=1&type=דימות
         [HttpGet]
-        public ActionResult<List<DocumentResponse>> GetAll([FromQuery] int userId, [FromQuery] string? type)
+        public async Task<ActionResult<List<DocumentResponse>>> GetAll([FromQuery] int userId, [FromQuery] string? type)
         {
-            var documents = _service.GetByType(userId, type ?? "");
+            var documents = await _service.GetByTypeAsync(userId, type ?? "");
             return Ok(documents);
         }
 
         // GET: api/documents/5?userId=1
         [HttpGet("{id}")]
-        public ActionResult<DocumentResponse> GetById(int id, [FromQuery] int userId)
+        public async Task<ActionResult<DocumentResponse>> GetById(int id, [FromQuery] int userId)
         {
-            var document = _service.GetById(id, userId);
+            var document = await _service.GetByIdAsync(id, userId);
             return Ok(document);
         }
 
         // POST: api/documents?userId=1
         [HttpPost]
-        public ActionResult<DocumentResponse> Create([FromBody] DocumentRequest request, [FromQuery] int userId)
+        public async Task<ActionResult<DocumentResponse>> Create([FromBody] DocumentRequest request, [FromQuery] int userId)
         {
-            var created = _service.Create(request, userId);
+            var created = await _service.CreateAsync(request, userId);
             return Ok(created);
         }
 
         // PUT: api/documents/5?userId=1
         [HttpPut("{id}")]
-        public ActionResult<DocumentResponse> Update(int id, [FromBody] DocumentRequest request, [FromQuery] int userId)
+        public async Task<ActionResult<DocumentResponse>> Update(int id, [FromBody] DocumentRequest request, [FromQuery] int userId)
         {
-            var updated = _service.Update(id, request, userId);
+            var updated = await _service.UpdateAsync(id, request, userId);
             return Ok(updated);
         }
 
         // DELETE: api/documents/5?userId=1
         [HttpDelete("{id}")]
-        public ActionResult Delete(int id, [FromQuery] int userId)
+        public async Task<ActionResult> Delete(int id, [FromQuery] int userId)
         {
-            _service.Delete(id, userId);
+            await _service.DeleteAsync(id, userId);
             return NoContent();
         }
     }

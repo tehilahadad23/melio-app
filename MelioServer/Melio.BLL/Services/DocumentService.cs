@@ -22,25 +22,25 @@ namespace Melio.BLL.Services
             _repository = repository;
         }
 
-        public List<DocumentResponse> GetAll(int userId)
+        public async Task<List<DocumentResponse>> GetAllAsync(int userId)
         {
-            var documents = _repository.GetAllByUser(userId);
+            var documents = await _repository.GetAllByUserAsync(userId);
             return documents.Select(DocumentMapper.ToResponse).ToList();
         }
 
-        public List<DocumentResponse> GetByType(int userId, string type)
+        public async Task<List<DocumentResponse>> GetByTypeAsync(int userId, string type)
         {
             // No category selected - return everything.
             var documents = string.IsNullOrWhiteSpace(type)
-                ? _repository.GetAllByUser(userId)
-                : _repository.GetByType(userId, type);
+                ? await _repository.GetAllByUserAsync(userId)
+                : await _repository.GetByTypeAsync(userId, type);
 
             return documents.Select(DocumentMapper.ToResponse).ToList();
         }
 
-        public DocumentResponse GetById(int id, int userId)
+        public async Task<DocumentResponse> GetByIdAsync(int id, int userId)
         {
-            var document = _repository.GetById(id);
+            var document = await _repository.GetByIdAsync(id);
 
             // Not found and "not yours" raise the same error on purpose,
             // so the API never reveals that another user's document exists.
@@ -50,7 +50,7 @@ namespace Melio.BLL.Services
             return DocumentMapper.ToResponse(document);
         }
 
-        public DocumentResponse Create(DocumentRequest request, int userId)
+        public async Task<DocumentResponse> CreateAsync(DocumentRequest request, int userId)
         {
             if (string.IsNullOrWhiteSpace(request.Name))
                 throw new BadRequestException("שם המסמך הוא שדה חובה");
@@ -68,13 +68,13 @@ namespace Melio.BLL.Services
             document.UserId = userId;
             document.CreatedAt = DateTime.UtcNow;
 
-            var created = _repository.Add(document);
+            var created = await _repository.AddAsync(document);
             return DocumentMapper.ToResponse(created);
         }
 
-        public DocumentResponse Update(int id, DocumentRequest request, int userId)
+        public async Task<DocumentResponse> UpdateAsync(int id, DocumentRequest request, int userId)
         {
-            var existing = _repository.GetById(id);
+            var existing = await _repository.GetByIdAsync(id);
 
             if (existing == null || existing.UserId != userId)
                 throw new NotFoundException($"מסמך עם מזהה {id} לא נמצא");
@@ -91,7 +91,7 @@ namespace Melio.BLL.Services
             document.Id = id;
             document.UserId = userId;
 
-            var updated = _repository.Update(document);
+            var updated = await _repository.UpdateAsync(document);
 
             if (updated == null)
                 throw new NotFoundException($"מסמך עם מזהה {id} לא נמצא");
@@ -99,14 +99,14 @@ namespace Melio.BLL.Services
             return DocumentMapper.ToResponse(updated);
         }
 
-        public void Delete(int id, int userId)
+        public async Task DeleteAsync(int id, int userId)
         {
-            var existing = _repository.GetById(id);
+            var existing = await _repository.GetByIdAsync(id);
 
             if (existing == null || existing.UserId != userId)
                 throw new NotFoundException($"מסמך עם מזהה {id} לא נמצא");
 
-            _repository.Delete(id);
+            await _repository.DeleteAsync(id);
         }
     }
 }
