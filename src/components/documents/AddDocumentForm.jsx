@@ -4,6 +4,24 @@ import { uploadFile, analyzeDocument } from '../../services/documentService'
 const inputClass = 'w-full border border-[#CBBBAA] rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#A89582] bg-white/60 transition-all'
 const EMPTY_DOC  = { name: '', type: '', date: '', notes: '', fileUrl: '', analysis: '', subFolder: '', memberId: '', memberName: '' }
 
+const CATEGORY_KEYWORDS = {
+  'בדיקות מעבדה': ['דם', 'המוגלובין', 'ספירת', 'כימיה', 'מעבדה', 'שתן', 'צואה', 'תרבית'],
+  'דימות': ['ct', 'mri', 'סיטי', 'רנטגן', 'אולטרה', 'צילום', 'pet', 'דימות', 'סקירה'],
+  'תרופות': ['תרופ', 'מרשם', 'מינון', 'כדור'],
+  'סיכומי ביקורים': ['סיכום', 'ביקור', 'שחרור', 'דוח'],
+  'הפניות': ['הפניה', 'הפנייה', 'מופנה'],
+}
+
+const normalizeCategory = (category, docTypes) => {
+  if (!category) return ''
+  if (docTypes.includes(category)) return category
+  const lower = category.trim().toLowerCase()
+  for (const [cat, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
+    if (keywords.some(kw => lower.includes(kw))) return cat
+  }
+  return 'אחר'
+}
+
 export default function AddDocumentForm({ docTypes, members, activeMember, activeMemberName, onAddCategory, onSave, onCancel }) {
   const [newDoc, setNewDoc]               = useState(EMPTY_DOC)
   const [uploading, setUploading]         = useState(false)
@@ -19,11 +37,13 @@ export default function AddDocumentForm({ docTypes, members, activeMember, activ
     setUploading(true); setAnalyzing(true); setAiResult(null)
     const [url, analysis] = await Promise.all([uploadFile(file), analyzeDocument(file)])
     setAiResult(analysis)
+    const resolvedType = normalizeCategory(analysis.category, docTypes)
+    console.log('AI category:', analysis.category, '→ resolved:', resolvedType)
     setNewDoc(prev => ({
       ...prev,
       fileUrl: url,
       name:      analysis.name     || file.name,
-      type:      analysis.category || prev.type,
+      type:      resolvedType || prev.type,
       date:      analysis.date     || prev.date,
       notes:     analysis.summary  || prev.notes,
       analysis:  analysis.analysis || '',
@@ -33,13 +53,14 @@ export default function AddDocumentForm({ docTypes, members, activeMember, activ
   }
 
   const handleSave = () => {
-    if (!newDoc.name || !newDoc.type || !newDoc.date) { alert('אנא מלאי שם, תיקייה ותאריך'); return }
-    const doc = activeMember && activeMember !== 'self'
-      ? { ...newDoc, memberId: activeMember, memberName: activeMemberName }
-      : newDoc
-    onSave(doc, aiResult?.tasks || [])
-    setNewDoc(EMPTY_DOC); setAiResult(null)
-  }
+  
+  if (!newDoc.name || !newDoc.type || !newDoc.date) { alert('אנא מלאי שם, תיקייה ותאריך'); return }
+  const doc = activeMember && activeMember !== 'self'
+    ? { ...newDoc, memberId: activeMember, memberName: activeMemberName }
+    : newDoc
+  onSave(doc, aiResult?.tasks || [])
+  setNewDoc(EMPTY_DOC); setAiResult(null)
+}
 
   const handleCancel = () => { setNewDoc(EMPTY_DOC); setAiResult(null); onCancel() }
 

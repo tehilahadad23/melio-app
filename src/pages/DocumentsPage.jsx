@@ -11,7 +11,7 @@ import AddDocumentForm from '../components/documents/AddDocumentForm'
 import MemberFilter from '../components/documents/MemberFilter'
 import CategoryCircle from '../components/documents/CategoryCircle'
 
-const DEFAULT_TYPES = ['בדיקות דם', 'דימות', 'תרופות', 'סיכומי ביקורים', 'הפניות', 'אחר']
+const DEFAULT_TYPES = ['בדיקות מעבדה', 'דימות', 'תרופות', 'סיכומי ביקורים', 'הפניות', 'אחר']
 const TYPE_ICONS    = { 'בדיקות דם': '🩸', 'דימות': '🔬', 'תרופות': '💊', 'סיכומי ביקורים': '📋', 'הפניות': '📨', 'אחר': '📄' }
 
 export default function DocumentsPage() {
@@ -28,6 +28,7 @@ export default function DocumentsPage() {
   const [shareData, setShareData]         = useState(null)
   const [activeMember,     setActiveMember]     = useState(null)
   const [activeMemberName, setActiveMemberName] = useState('')
+  const [toast, setToast] = useState(null)
 
   // סנכרון פילטר משפחה עם URL
   useEffect(() => {
@@ -52,14 +53,48 @@ export default function DocumentsPage() {
     localStorage.setItem('docTypes', JSON.stringify(updated))
   }
 
-  const handleSave = async (doc, tasks) => {
+// Saves the document and returns true on success.
+const saveDocument = async (doc) => {
+  try {
     await addDocument(user.uid, doc)
-    for (const task of tasks) {
-      await addTask(user.uid, { ...task, documentName: doc.name })
-    }
     setDocuments(await getDocuments(user.uid))
-    setShowForm(false)
+    return true
+  } catch (error) {
+    console.error('Failed to save document:', error)
+    return false
   }
+}
+
+// Tasks are optional - a failure here must not affect the document.
+const saveTasks = async (tasks, documentName) => {
+  const validTasks = tasks.filter(task => task.text)
+
+  try {
+    for (const task of validTasks) {
+      await addTask(user.uid, { ...task, documentName })
+    }
+  } catch (error) {
+    console.error('Failed to save tasks:', error)
+  }
+}
+
+const showToast = (type, message) => {
+  setToast({ type, message })
+  setTimeout(() => setToast(null), 3000)
+}
+
+const handleSave = async (doc, tasks) => {
+  const saved = await saveDocument(doc)
+
+  if (!saved) {
+    showToast('error', 'שגיאה בשמירת המסמך')
+    return
+  }
+
+  await saveTasks(tasks, doc.name)
+  setShowForm(false)
+  showToast('success', 'המסמך נשמר בהצלחה')
+}
 
   const handleShare = (type) => {
     const docs = filteredDocs.filter(d => d.type === type && d.fileUrl)
@@ -82,6 +117,18 @@ export default function DocumentsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F5F1EC] to-[#E8DED2]" dir="rtl">
       <Navbar />
+
+      {toast && (
+  <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50">
+    <div className={`px-6 py-3 rounded-full shadow-lg text-sm font-medium ${
+      toast.type === 'success'
+        ? 'bg-white border border-green-200 text-green-700'
+        : 'bg-white border border-red-200 text-red-600'
+    }`}>
+      {toast.type === 'success' ? '✅' : '❌'} {toast.message}
+    </div>
+  </div>
+)}
 
       {shareData && <ShareMenu {...shareData} doctors={doctors} onClose={() => setShareData(null)} />}
 
