@@ -16,6 +16,13 @@ builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
+// Gemini: the key comes from User Secrets locally, and from an environment variable on the server.
+builder.Services.AddSingleton(new GeminiSettings
+{
+    ApiKey = builder.Configuration["Gemini:ApiKey"]
+        ?? throw new InvalidOperationException("Gemini:ApiKey is missing from configuration.")
+});
+builder.Services.AddHttpClient<IGeminiService, GeminiService>();
 
 // Allow the React app to call this API from a different origin.
 builder.Services.AddCors(options =>
