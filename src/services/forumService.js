@@ -1,7 +1,7 @@
 import { collection, addDoc, getDocs, updateDoc, doc, query, where } from "firebase/firestore"
 import { db } from "../firebase"
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY
+const API_URL = import.meta.env.VITE_API_URL
 
 export const FORUM_GROUPS = [
   { id: 'pregnancy', label: 'היריון ולידה', icon: '🤰' },
@@ -16,37 +16,19 @@ export const FORUM_GROUPS = [
 
 export const moderateContent = async (text) => {
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `בדוק את הטקסט הבא ואמר אם הוא מתאים לפרסום בפורום תמיכה רפואי אנונימי.
-הטקסט אינו מתאים אם הוא מכיל:
-- מילים גסות, פוגעניות, או תוכן שנאה
-- עצות רפואיות ספציפיות מסוכנות (מינונים, הוראות טיפול ספציפיות)
-- ספאם, פרסומות, או קישורים חיצוניים
-- מידע אישי מזהה (טלפון, כתובת, מייל)
-- תוכן מיני מפורש
+    const response = await fetch(`${API_URL}/api/ai/moderate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    })
 
-הטקסט: "${text.replace(/"/g, "'")}"
+    if (!response.ok) throw new Error(`Server returned ${response.status}`)
+    return await response.json()
 
-החזר JSON בלבד ללא טקסט נוסף: {"safe": true, "reason": ""}`
-            }]
-          }]
-        })
-      }
-    )
-    const data = await response.json()
-    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}'
-    const match = raw.match(/\{[\s\S]*\}/)
-    if (match) return JSON.parse(match[0])
-    return { safe: true, reason: '' }
-  } catch {
-    return { safe: true, reason: '' }
+  } catch (error) {
+    console.error('שגיאה בבדיקת התוכן:', error)
+    // Fail-closed: if we couldn't check the post, we don't publish it.
+    return { safe: false, reason: 'לא הצלחנו לבדוק את הפוסט כרגע. נסו שוב בעוד רגע.' }
   }
 }
 

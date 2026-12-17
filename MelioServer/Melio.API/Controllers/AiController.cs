@@ -1,4 +1,5 @@
 using Melio.BLL.Services;
+using Melio.BLL.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Melio.API.Controllers
@@ -11,6 +12,7 @@ namespace Melio.API.Controllers
             { "application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic" };
 
         private const long MaxFileSize = 10 * 1024 * 1024; // 10 MB
+        private const int MaxTextLength = 5000; 
 
         private readonly IGeminiService _gemini;
 
@@ -36,6 +38,20 @@ namespace Melio.API.Controllers
             await file.CopyToAsync(stream);
 
             var json = await _gemini.AnalyzeDocumentAsync(stream.ToArray(), file.ContentType);
+            return Content(json, "application/json");
+            
+        }
+                // POST api/ai/moderate
+        [HttpPost("moderate")]
+        public async Task<IActionResult> Moderate([FromBody] ModerateRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Text))
+                return BadRequest("Text is empty.");
+
+            if (request.Text.Length > MaxTextLength)
+                return BadRequest($"Text is too long (max {MaxTextLength} characters).");
+
+            var json = await _gemini.ModerateTextAsync(request.Text);
             return Content(json, "application/json");
         }
     }
